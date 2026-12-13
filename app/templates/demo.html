@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/demo.css">
+
+<section class="demo-hero">
+    <div class="demo-hero__inner">
+        <span class="eyebrow">See it in action</span>
+        <h1>What PreClear says about real scams</h1>
+        <p class="lead">
+            These are the kinds of messages that reach businesses every day.
+            Each result below is exactly what PreClear shows your team,
+            produced by its real checks, in plain language.
+        </p>
+        <nav class="demo-jump" aria-label="Examples">
+            {% for example in examples %}
+                <a href="#{{ example.key }}">{{ example.title }}</a>
+            {% endfor %}
+        </nav>
+    </div>
+</section>
+
+<section class="demo-examples">
+
+    {% for example in examples %}
+        {% set result = example.result %}
+        {% set tone = "safe" if result.decision == "LOOKS_SAFE" else ("caution" if result.decision == "USE_CAUTION" else "danger") %}
+
+        <article class="demo-example" id="{{ example.key }}" aria-labelledby="{{ example.key }}-title">
+
+            <header class="demo-example__header">
+                <span class="demo-example__kind">{{ example.kind }}</span>
+                <h2 id="{{ example.key }}-title">{{ example.title }}</h2>
+                <p>{{ example.story }}</p>
+            </header>
+
+            <div class="demo-example__grid">
+
+                <div class="demo-arrived">
+                    <p class="demo-label">What arrived</p>
+
+                    {% if example.kind == "Email" %}
+                        <div class="demo-email">
+                            <dl>
+                                <div><dt>From</dt><dd>{{ example.shown.from }}</dd></div>
+                                <div><dt>To</dt><dd>{{ example.shown.to }}</dd></div>
+                                <div><dt>Subject</dt><dd><strong>{{ example.shown.subject }}</strong></dd></div>
+                            </dl>
+                            <p class="demo-email__body">{{ example.shown.body }}</p>
+                        </div>
+                        <p class="demo-context">{{ example.shown.context }}</p>
+                    {% elif example.kind == "Email attachment" %}
+                        <div class="demo-email">
+                            <p class="demo-email__body">{{ example.shown.body }}</p>
+                            <div class="demo-attachment">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h8l4 4v16H6z" /><path d="M14 2v5h5" /></svg>
+                                <span>{{ example.shown.filename }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="demo-phone">
+                            <p class="demo-phone__from">{{ example.shown.from }}</p>
+                            <p class="demo-phone__bubble">{{ example.shown.body }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="demo-result demo-result--{{ tone }}">
+                    <p class="demo-label">What PreClear says</p>
+                    <p class="demo-result__decision">{{ result.label }}</p>
+                    <p class="demo-result__explanation">{{ result.explanation }}</p>
+
+                    {% if result.signs %}
+                        <p class="demo-result__heading">Warning signs found</p>
+                        <ul class="demo-signs">
+                            {% for sign in result.signs %}
+                                <li>
+                                    <strong>{{ sign.title }}</strong>
+                                    <span>{{ sign.lesson }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <details class="demo-reasons">
+                        <summary>Everything PreClear found</summary>
+                        <ul>
+                            {% for reason in result.reasons %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </div>
+
+            </div>
+        </article>
+    {% endfor %}
+
+    <p class="demo-note">
+        The examples are made up. Every address uses the reserved .example
+        ending, which can never belong to a real business; PreClear flags
+        that ending as unusual too, which is why it appears among some findings.
+    </p>
+
+</section>
+
+<section class="demo-cta">
+    <div>
+        <h2>Try it on the emails your team actually gets.</h2>
+        <p>
+            Staff forward a suspicious email to PreClear and get an answer
+            like these in about a minute, with every result saved for your records.
+        </p>
+    </div>
+    <div class="demo-cta__actions">
+        <a class="button button--primary" href="/trial">Request a Free Trial</a>
+        <a class="button button--outline" href="/pricing">View Pricing</a>
+    </div>
+</section>
+
+{% endblock %}

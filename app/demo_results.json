@@ -1,0 +1,170 @@
+[
+  {
+    "key": "vendor-bank-change",
+    "title": "A vendor's \u201cnew bank details\u201d",
+    "kind": "Email",
+    "story": "Payment fraud like this is one of the costliest scams businesses face: the email looks routine and asks for nothing unusual except a new account. Look closely at the sender's address. One letter is different from your vendor's, a capital I in place of an l.",
+    "shown": {
+      "from": "Acme Supply Billing <billing@acme-suppIy.example>",
+      "to": "ap@yourcompany.example",
+      "subject": "Updated bank details for invoice 4471",
+      "body": "Hello,\n\nPlease note our bank details have changed. Kindly send today's payment for invoice 4471 to our new account to avoid a late fee. Our accounts team will send the updated details as soon as you reply.\n\nThank you,\nAcme Supply Accounts",
+      "context": "Your team pays Acme Supply at acme-supply.example, and it's in your Trusted Domains."
+    },
+    "result": {
+      "decision": "DO_NOT_OPEN",
+      "label": "Do Not Trust",
+      "explanation": "This email shows strong signs of fraud or phishing. Do not click its links, open its attachments or act on its requests. Report it to whoever handles security for your organization.",
+      "reasons": [
+        "The receiving mail server verified that the email came from its sender's domain (DMARC passed). This confirms the domain, not that the message itself is safe.",
+        "The sender's domain acme-suppiy.example imitates Acme Supply (acme-supply.example), a vendor your organization trusts. It swaps in look-alike characters or punctuation. Lookalike sender domains are how most invoice fraud starts.",
+        "The message asks to change payment or bank details. Confirm any change by calling the sender at a phone number you already have.",
+        "The message also pushes you to act quickly. Pressure plus a request is the pattern behind most email scams."
+      ],
+      "signs": [
+        {
+          "key": "sender_vendor_lookalike",
+          "title": "A sender imitating a company you trust",
+          "lesson": "This is how most invoice fraud starts: an email from a domain that looks like your vendor's at a glance."
+        },
+        {
+          "key": "payment_change",
+          "title": "A request to change payment details",
+          "lesson": "Real vendors rarely change bank details, and never do it urgently by email or text. Treat every such request as suspicious until you've confirmed it by phone."
+        }
+      ]
+    }
+  },
+  {
+    "key": "toll-text",
+    "title": "An unpaid toll text",
+    "kind": "Text message",
+    "story": "A small amount and a late fee make people pay without stopping to think. The real goal is the card details typed into the page.",
+    "shown": {
+      "from": "+1 (555) 014-2271",
+      "body": "Toll Services: You have an unpaid toll balance of $6.99. Pay today to avoid a $50 late fee: ez-tollpay.example/pay"
+    },
+    "result": {
+      "decision": "DO_NOT_OPEN",
+      "label": "Do Not Trust",
+      "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+      "reasons": [
+        "The message pressures you to pay quickly. Check any bill through your own records or the company's usual contact details.",
+        "The message claims an unpaid toll or fine. Toll agencies and courts rarely text payment links; check through their official site.",
+        "The message tells a story meant to make you act, and links to ez-tollpay.example, which PreClear doesn't recognize as the company's own website. This combination is how most text scams work.",
+        "Link to ez-tollpay.example: The address does not end in a recognized domain ending.",
+        "The message also pushes you to act quickly. Pressure plus a request is the pattern behind most scams."
+      ],
+      "signs": [
+        {
+          "key": "payment_pressure",
+          "title": "Pressure to pay quickly",
+          "lesson": "Urgency is the scammer's main tool: it stops you from checking. A genuine overdue bill can wait the few minutes it takes to check your own records."
+        },
+        {
+          "key": "toll_fine",
+          "title": "An unpaid toll or fine",
+          "lesson": "Toll agencies and courts rarely send payment links by text. The small amount is meant to get your card details."
+        },
+        {
+          "key": "story_with_unknown_link",
+          "title": "A story plus an unfamiliar link",
+          "lesson": "This combination is how most text scams work. Real carriers, toll agencies and banks rarely text links to unfamiliar sites."
+        },
+        {
+          "key": "unknown_ending",
+          "title": "No recognized domain ending",
+          "lesson": "Odd or missing endings are sometimes used to confuse link checks."
+        }
+      ]
+    }
+  },
+  {
+    "key": "invoice-attachment",
+    "title": "An invoice that's really a program",
+    "kind": "Email attachment",
+    "story": "The name ends in .pdf.exe. Windows often hides the last part, so it looks like an ordinary PDF until it runs.",
+    "shown": {
+      "filename": "Invoice_4471.pdf.exe",
+      "body": "Please see the attached invoice and confirm payment by Friday."
+    },
+    "result": {
+      "decision": "DO_NOT_OPEN",
+      "label": "Do Not Open",
+      "explanation": "PreClear identified characteristics associated with higher-risk file types. Do not open the file unless its source and purpose can be independently verified.",
+      "reasons": [
+        "This file type can execute code or make system changes.",
+        "The name looks like a .pdf file, but it actually ends in .exe. Double extensions are a common way to disguise programs."
+      ],
+      "signs": [
+        {
+          "key": "program_file",
+          "title": "A program file",
+          "lesson": "Programs rarely arrive by email for a good reason. Install software only from sources your IT team approves."
+        },
+        {
+          "key": "double_extension",
+          "title": "A double extension",
+          "lesson": "Computers often hide the last extension, so invoice.pdf.exe shows as invoice.pdf."
+        }
+      ]
+    }
+  },
+  {
+    "key": "boss-gift-cards",
+    "title": "A quick favor from \u201cthe boss\u201d",
+    "kind": "Text message",
+    "story": "One of the most common scams aimed at employees. Once the gift card codes are sent, the money is almost always gone.",
+    "shown": {
+      "from": "Unknown number",
+      "body": "Hi, it's Mark. Are you free right now? I need a quick favor, but keep it between us for now. I need you to pick up some gift cards for a client. I'll pay you back today."
+    },
+    "result": {
+      "decision": "DO_NOT_OPEN",
+      "label": "Do Not Trust",
+      "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+      "reasons": [
+        "The message mentions gift cards, a payment method scammers favor because it can't be traced or reversed.",
+        "The message reads like an executive or manager asking for a quick, private favor, a common opening for gift-card and payment scams. Confirm in person or by calling a number you already have.",
+        "A private, urgent favor involving gift cards is one of the most common scams aimed at employees. Confirm with the person directly, by phone or in person.",
+        "The message also pushes you to act quickly. Pressure plus a request is the pattern behind most scams."
+      ],
+      "signs": [
+        {
+          "key": "gift_cards",
+          "title": "Gift cards mentioned",
+          "lesson": "Scammers love gift cards because they're instantly spendable and can't be traced or reversed. No real business pays bills or favors in gift cards."
+        },
+        {
+          "key": "boss_favor",
+          "title": "A quick, private favor from a manager",
+          "lesson": "\"Are you at your desk?\" is a classic opening. The scammer builds urgency and secrecy before asking for gift cards, a payment or employee records."
+        },
+        {
+          "key": "gift_card_favor",
+          "title": "A private favor involving gift cards",
+          "lesson": "The pattern is always the same: a busy boss, a secret, and gift cards whose codes you're asked to send back. Confirm with the person directly before buying anything."
+        }
+      ]
+    }
+  },
+  {
+    "key": "ordinary-message",
+    "title": "An ordinary message",
+    "kind": "Text message",
+    "story": "PreClear doesn't flag everything. A normal message with no warning signs Looks Safe.",
+    "shown": {
+      "from": "Jordan",
+      "body": "Hi Dana, the team lunch moved to 12:30 on Friday. See you there!"
+    },
+    "result": {
+      "decision": "LOOKS_SAFE",
+      "label": "Looks Safe",
+      "explanation": "PreClear did not find warning signs in this message. If you weren't expecting it, or it asks you to act, check with the sender another way first.",
+      "reasons": [
+        "The wording doesn't match common scams, and the message has no links."
+      ],
+      "signs": []
+    }
+  }
+]

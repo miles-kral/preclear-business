@@ -55,9 +55,10 @@ def home_page(
                 "PreClear Business | Know Before You Trust"
             ),
             "meta_description": (
-                "PreClear Business checks outside files, links, emails, "
-                "text messages and QR codes before your team trusts them, "
-                "and keeps clear, auditable evidence behind every decision."
+                "A second opinion before your team pays, opens or clicks. "
+                "PreClear Business checks suspicious emails, invoices, links, "
+                "texts and QR codes in seconds and explains what's wrong in "
+                "plain language."
             ),
             "canonical_url": f"{APP_BASE_URL}/",
             # Counted from the lesson library, so the page stays accurate.
@@ -213,6 +214,7 @@ def sitemap():
         "/terms",
         "/contact",
         "/trial",
+        "/demo",
     ]
 
     entries = "\n".join(
@@ -336,5 +338,28 @@ def help_clicked_page(
             "organization_name": (
                 current_organization.name if current_organization else None
             ),
+        },
+    )
+
+
+@router.get(
+    "/demo",
+    response_class=HTMLResponse,
+)
+def demo_page(request: Request):
+    from app import demo
+
+    return templates.TemplateResponse(
+        request=request,
+        name="demo.html",
+        context={
+            "page_title": "See PreClear Catch Real Scams | PreClear Business",
+            "meta_description": (
+                "What PreClear Business says about a fake vendor bank change, a toll "
+                "text, a disguised invoice and a gift card request, explained in "
+                "plain language."
+            ),
+            "canonical_url": f"{APP_BASE_URL}/demo",
+            "examples": demo.load(),
         },
     )

@@ -1,0 +1,335 @@
+/* Public demo page: what PreClear says about example scams */
+
+.demo-hero {
+    padding: 72px clamp(20px, 7vw, 110px) 32px;
+    background: linear-gradient(180deg, #f2f7ff 0%, #ffffff 100%);
+}
+
+.demo-hero__inner {
+    max-width: 960px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.demo-hero h1 {
+    margin: 10px 0 14px;
+    color: var(--ink, #10243a);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.1;
+}
+
+.demo-hero .lead {
+    max-width: 720px;
+    margin: 0 auto;
+    color: var(--muted, #475467);
+}
+
+.demo-jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.demo-jump a {
+    padding: 8px 14px;
+    border: 1px solid #c7d7fe;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1d4ed8;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.demo-examples {
+    display: grid;
+    gap: 28px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px clamp(16px, 5vw, 40px) 48px;
+}
+
+.demo-example {
+    padding: 28px;
+    border: 1px solid #e4e7ec;
+    border-radius: 20px;
+    background: #ffffff;
+    scroll-margin-top: 90px;
+}
+
+.demo-example__header {
+    margin-bottom: 20px;
+}
+
+.demo-example__kind {
+    color: #1d4ed8;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.demo-example__header h2 {
+    margin: 6px 0 6px;
+    color: var(--ink, #10243a);
+    font-size: 1.5rem;
+}
+
+.demo-example__header p {
+    max-width: 760px;
+    margin: 0;
+    color: #475467;
+    line-height: 1.6;
+}
+
+.demo-example__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.demo-label {
+    margin: 0 0 10px;
+    color: #556070;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* What arrived */
+
+.demo-email {
+    padding: 16px 18px;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+.demo-email dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* the site-wide dl rule uses two columns */
+    gap: 4px;
+    margin: 0 0 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.demo-email dl div {
+    display: flex;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.demo-email dt {
+    flex: 0 0 62px;
+    color: #556070;
+}
+
+.demo-email dd {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: #101828;
+}
+
+.demo-email__body {
+    margin: 0;
+    color: #344054;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.demo-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #101828;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.demo-context {
+    margin: 10px 0 0;
+    color: #556070;
+    font-size: 0.9rem;
+}
+
+.demo-phone {
+    max-width: 360px;
+    padding: 16px;
+    border-radius: 22px;
+    background: #f2f4f7;
+}
+
+.demo-phone__from {
+    margin: 0 0 8px;
+    color: #556070;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.demo-phone__bubble {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 18px 18px 18px 4px;
+    background: #ffffff;
+    color: #101828;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* What PreClear says */
+
+.demo-result {
+    padding: 18px 20px;
+    border: 1px solid #fecdca;
+    border-left: 5px solid #d92d20;
+    border-radius: 12px;
+    background: #fffbfa;
+}
+
+.demo-result--caution {
+    border-color: #fedf89;
+    border-left-color: #dc6803;
+    background: #fffcf5;
+}
+
+.demo-result--safe {
+    border-color: #abefc6;
+    border-left-color: #12b76a;
+    background: #f6fef9;
+}
+
+.demo-result__decision {
+    margin: 0 0 6px;
+    color: #b42318;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.demo-result--caution .demo-result__decision {
+    color: #b54708;
+}
+
+.demo-result--safe .demo-result__decision {
+    color: #067647;
+}
+
+.demo-result__explanation {
+    margin: 0 0 14px;
+    color: #344054;
+    line-height: 1.55;
+}
+
+.demo-result__heading {
+    margin: 0 0 8px;
+    color: #101828;
+    font-weight: 700;
+}
+
+.demo-signs {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.demo-signs li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.demo-signs strong {
+    color: #101828;
+}
+
+.demo-signs span {
+    color: #475467;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.demo-reasons summary {
+    color: #1d4ed8;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.demo-reasons ul {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    color: #475467;
+    line-height: 1.55;
+}
+
+.demo-reasons li {
+    margin-bottom: 6px;
+}
+
+.demo-note {
+    margin: 0;
+    color: #556070;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.demo-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    max-width: 1120px;
+    margin: 0 auto 72px;
+    padding: 32px clamp(20px, 4vw, 40px);
+    border-radius: 20px;
+    background: #0b2a55;
+    color: #ffffff;
+}
+
+.demo-cta h2 {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: 1.6rem;
+}
+
+.demo-cta p {
+    max-width: 600px;
+    margin: 0;
+    color: #d6e4ff;
+}
+
+.demo-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.demo-cta .button--outline {
+    border: 1px solid #ffffff;
+    color: #ffffff;
+}
+
+@media (max-width: 820px) {
+    .demo-example__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .demo-example {
+        padding: 20px;
+    }
+}

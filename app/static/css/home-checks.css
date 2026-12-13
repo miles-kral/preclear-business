@@ -218,3 +218,30 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Hero: the FBI figure and the "see examples" link */
+.business-hero-source {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.business-hero-source a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.promise-card__link {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--blue, #1687e8);
+    font-weight: 700;
+}
+
+/* The headline is a full sentence, so a little smaller than the old tagline. */
+.hero h1 {
+    font-size: clamp(40px, 5.2vw, 64px);
+    line-height: 1.05;
+}
