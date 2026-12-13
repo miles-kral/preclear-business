@@ -484,6 +484,32 @@ class WhereStaffLearnTheAddress(unittest.TestCase):
         self.assertIn("check@<wbr>scan.preclear.example", help_page)
         self.assertIn(f"Up to {ie.MAX_PER_PERSON_PER_DAY} forwards", help_page)
 
+    def test_the_analyze_page_leads_with_forwarding(self):
+        page = " ".join(support.signed_in_client().get("/analyze").text.split())
+        self.assertIn("Forward it to PreClear", page)
+        self.assertIn(f'data-copy-text="{ADDRESS}"', page)
+        self.assertIn("Send it from <strong>owner@example.com</strong>, the address you use for PreClear", page)
+        # The forwarding card comes before every other card.
+        self.assertLess(page.index("Forward it to PreClear"), page.index('id="scan-qr"'))
+        # Pasting is still there, folded away.
+        self.assertIn('<details class="card business-analyze-card business-email-paste-card', page)
+        self.assertIn("Can't forward it? Paste the email's original instead", page)
+        self.assertNotIn('id="check-email" open', page)
+
+    def test_a_paste_that_needs_fixing_opens_the_paste_card(self):
+        page = " ".join(support.signed_in_client().post(
+            "/analyze/email",
+            data={"email_source": "not an email", "environment": support.account()["environment_id"], "source": "email"},
+            headers=support.ORIGIN,
+        ).text.split())
+        self.assertIn('id="check-email" open', page)
+
+    def test_without_forwarding_the_paste_card_stays_open(self):
+        with patch.object(config, "INBOUND_EMAIL_ADDRESS", ""):
+            page = " ".join(support.signed_in_client().get("/analyze").text.split())
+        self.assertNotIn("Forward it to PreClear", page)
+        self.assertIn('<article class="card business-analyze-card business-email-paste-card" id="check-email"', page)
+
     def test_hidden_when_not_set_up(self):
         with patch.object(config, "INBOUND_EMAIL_ADDRESS", ""):
             client = support.signed_in_client()

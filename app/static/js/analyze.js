@@ -416,3 +416,40 @@ document.addEventListener(
 
     }
 );
+
+// Forward-to-PreClear card: copy the address, and open the collapsed
+// "paste the original" card when someone follows a link to it.
+(function () {
+    "use strict";
+
+    document.querySelectorAll("[data-copy-text]").forEach(function (button) {
+        var label = button.textContent.trim();
+        button.addEventListener("click", function () {
+            var text = button.getAttribute("data-copy-text");
+            var done = function () {
+                button.textContent = "Copied";
+                setTimeout(function () { button.textContent = label; }, 2000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {});
+            }
+        });
+    });
+
+    function openDetails(id) {
+        var target = document.getElementById(id);
+        if (target && target.tagName === "DETAILS") {
+            target.open = true;
+        }
+    }
+
+    document.querySelectorAll("[data-open-details]").forEach(function (link) {
+        link.addEventListener("click", function () {
+            openDetails(link.getAttribute("data-open-details"));
+        });
+    });
+
+    if (window.location.hash === "#check-email") {
+        openDetails("check-email");
+    }
+})();

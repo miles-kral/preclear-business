@@ -65,6 +65,40 @@ Analyze
 
     <div class="business-analyze-main">
 
+        {% if inbound_address %}
+            <article class="card business-forward-card" aria-labelledby="forward-title">
+
+                <div class="business-forward-card__icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="m3 7 9 6 9-6" />
+                        <path d="M15 15h6m-2-2 2 2-2 2" />
+                    </svg>
+                </div>
+
+                <div class="business-forward-card__body">
+                    <p class="eyebrow">Fastest way to check an email</p>
+                    <h2 id="forward-title">Forward it to PreClear</h2>
+                    <p>Forward the suspicious email, <strong>as an attachment</strong>, to:</p>
+
+                    <div class="business-forward-card__address">
+                        <span class="business-forward-card__email">{{ inbound_address.split("@")[0] }}@<wbr>{{ inbound_address.split("@")[-1] }}</span>
+                        <button class="button button--outline" type="button" data-copy-text="{{ inbound_address }}">
+                            Copy Address
+                        </button>
+                    </div>
+
+                    <p class="business-forward-card__note">
+                        The result comes back by email in about a minute and is saved in
+                        the Decision Ledger. Send it from <strong>{{ current_user.email }}</strong>,
+                        the address you use for PreClear.
+                        <a href="/help#forward-to-check">How to forward as an attachment</a>
+                    </p>
+                </div>
+
+            </article>
+        {% endif %}
+
         <article
             class="card business-analyze-card business-qr-card"
             id="scan-qr"
@@ -272,12 +306,6 @@ Analyze
                         code. PreClear recognizes what you
                         uploaded and runs the right checks.
                     </p>
-                    {% if inbound_address %}
-                        <p class="business-forward-tip">
-                            Or forward a suspicious email as an attachment to
-                            <strong>{{ inbound_address.split("@")[0] }}@<wbr>{{ inbound_address.split("@")[-1] }}</strong> and get the result by email.
-                        </p>
-                    {% endif %}
                 </div>
 
             </div>
@@ -564,14 +592,23 @@ Analyze
 
                 <div class="business-upload-help">
 
-                    <p>
-                        <strong>Checking an email?</strong>
-                        In Outlook, open the email, choose More actions
-                        (...), then View, then View message source.
-                        Copy everything it shows into
-                        <a href="#check-email">Paste an Email's Original</a>
-                        below.
-                    </p>
+                    {% if inbound_address %}
+                        <p>
+                            <strong>Checking an email?</strong>
+                            The easiest way is to forward it to PreClear, above.
+                            You can also drop a saved email file here, or
+                            <a href="#check-email" data-open-details="check-email">paste its original</a>.
+                        </p>
+                    {% else %}
+                        <p>
+                            <strong>Checking an email?</strong>
+                            In Outlook, open the email, choose More actions
+                            (...), then View, then View message source.
+                            Copy everything it shows into
+                            <a href="#check-email">Paste an Email's Original</a>
+                            below.
+                        </p>
+                    {% endif %}
 
                     <details>
 
@@ -596,12 +633,13 @@ Analyze
                                 Show original or View source (often under
                                 More or the three dots). Copy everything it
                                 shows into
-                                <a href="#check-email">Paste an Email's Original</a>.
+                                <a href="#check-email" data-open-details="check-email">Paste an Email's Original</a>.
                             </li>
                             <li>
-                                <strong>Don't forward it to yourself.</strong>
+                                <strong>Don't forward it to yourself first.</strong>
                                 Forwarding replaces the details PreClear
                                 needs to tell who really sent it.
+                                {% if inbound_address %}Forwarding it to PreClear as an attachment keeps them.{% endif %}
                             </li>
                         </ul>
 
@@ -651,10 +689,24 @@ Analyze
         </article>
 
 
+        {% if inbound_address %}
+        <details
+            class="card business-analyze-card business-email-paste-card business-email-paste-card--collapsible"
+            id="check-email"
+            {% if email_paste_error or email_paste_text %}open{% endif %}
+        >
+            <summary class="business-email-paste-card__summary">
+                <span>
+                    <strong>Can't forward it? Paste the email's original instead</strong>
+                    For when you can't forward from your PreClear address.
+                </span>
+            </summary>
+        {% else %}
         <article
             class="card business-analyze-card business-email-paste-card"
             id="check-email"
         >
+        {% endif %}
 
             <div class="business-analyze-card__header">
 
@@ -878,7 +930,7 @@ Analyze
 
             </form>
 
-        </article>
+        {% if inbound_address %}</details>{% else %}</article>{% endif %}
 
 
         <article
