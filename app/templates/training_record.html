@@ -1,0 +1,67 @@
+{% extends "app_base.html" %}
+
+{% block title %}
+Training Record | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Lessons
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/lessons.css">
+
+<section class="business-contact-header">
+    <div>
+        <p class="eyebrow"><a href="/lessons">Lessons</a> &rsaquo; Training record</p>
+        <h1 class="page-title">Training Record</h1>
+        <p class="page-description">
+            Which lesson quizzes each person on your team has passed, and when.
+            There are {{ topic_total }} topics, each with a five-question quiz.
+        </p>
+    </div>
+    <div>
+        <a class="button button--primary" href="/lessons/record.csv">Download CSV</a>
+    </div>
+</section>
+
+<div class="card training-record">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Team member</th>
+                <th scope="col">Quizzes passed</th>
+                <th scope="col">Topics passed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>
+                        <strong>{{ row.user.name }}</strong>
+                        <span class="training-record__meta">{{ row.user.email }} &middot; {{ row.role }}</span>
+                    </td>
+                    <td class="training-record__count">{{ row.passed|length }} of {{ topic_total }}</td>
+                    <td>
+                        {% if row.passed %}
+                            <ul class="training-record__topics">
+                                {% for item in row.passed %}
+                                    <li>{{ item.topic.title }}
+                                        <span class="training-record__meta">
+                                            {{ item.passed_at.strftime("%b") }} {{ item.passed_at.day }}, {{ item.passed_at.year }}
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <span class="training-record__meta">None yet</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

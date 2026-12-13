@@ -8,12 +8,15 @@ from sqlalchemy.orm import Session
 from app import lessons as lesson_helpers
 from app.database import get_db
 from app.dependencies import (
+    can_manage_organization,
     get_current_membership,
     get_current_organization,
     get_current_user,
 )
 from app.models import Membership, Organization, User
 from app.signals import SIGNALS
+from app import quizzes as quiz_helpers
+from app.routes.quizzes import quiz_status
 
 router = APIRouter()
 
@@ -61,5 +64,9 @@ def lessons_page(
                 for _, key, entry in latest
             ],
             "only_met": request.query_params.get("show") == "met",
+            "quizzes": quiz_status(db, current_organization.id, current_user.id),
+            "quiz_topics": {topic.slug for topic in quiz_helpers.QUIZ_TOPICS},
+            "quiz_total": len(quiz_helpers.QUIZ_TOPICS),
+            "can_see_record": can_manage_organization(current_membership),
         },
     )

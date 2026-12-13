@@ -184,9 +184,16 @@ class MonthlySummary(ScheduledTestCase):
         check(self.db, org, owner, MID_JANUARY, decision="LOOKS_SAFE", kind="file")
         check(self.db, org, owner, FIRST_OF_FEBRUARY - timedelta(days=40), signs=["toll_fine"])  # December: not counted
 
+        for n, passed in enumerate((True, True, False)):
+            support.make(self.db, models.QuizAttempt, organization_id=org.id, user_id=owner.id, topic="links",
+                         score=5 if passed else 2, total=5, passed=passed,
+                         quiz_token=f"summary-{org.id}-{n}", created_at=MID_JANUARY)
+        self.db.commit()
+
         self.run_at(FIRST_OF_FEBRUARY, only=se.SUMMARY)
         [email] = self.outbox.to(owner.email)
         self.assertEqual(len(self.outbox.to(admin.email)), 1)
+        self.assertIn("Lesson quizzes passed: 2", email.text)
         self.assertEqual(self.outbox.to(analyst.email), [])
 
         self.assertEqual(email.subject, "PreClear summary for Rivera Plumbing: January 2027")

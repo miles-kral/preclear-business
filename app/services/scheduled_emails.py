@@ -24,6 +24,7 @@ from app.models import (
     EvaluationInvitation,
     Membership,
     Organization,
+    QuizAttempt,
     ScheduledEmailLog,
     User,
 )
@@ -348,6 +349,7 @@ class Summary:
     analysis_limit: int | None = None
     members: int = 0
     signs_met_total: int = 0
+    quizzes_passed: int = 0
 
 
 def build_summary(db: Session, organization: Organization, start: datetime, end: datetime) -> Summary:
@@ -379,6 +381,14 @@ def build_summary(db: Session, organization: Organization, start: datetime, end:
         )
     ) or 0
     summary.signs_met_total = len(signs_met(db, organization.id, datetime(2000, 1, 1, tzinfo=timezone.utc), end))
+    summary.quizzes_passed = db.scalar(
+        select(func.count(QuizAttempt.id)).where(
+            QuizAttempt.organization_id == organization.id,
+            QuizAttempt.passed.is_(True),
+            QuizAttempt.created_at >= start,
+            QuizAttempt.created_at < end,
+        )
+    ) or 0
     return summary
 
 
@@ -410,6 +420,7 @@ def summary_email(
         ("Payment or vendor fraud warnings", str(summary.payment_warnings)),
         ("Reports sent to IT", str(summary.reports_to_it)),
         ("Warning signs your team has met", f"{summary.signs_met_total} of {total_signs}"),
+        ("Lesson quizzes passed", str(summary.quizzes_passed)),
         ("Active team members", str(summary.members)),
     ]
     by_type = ", ".join(

@@ -1,0 +1,55 @@
+{% extends "app_base.html" %}
+
+{% block title %}
+{{ topic.title }} Quiz Result | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Lessons
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/lessons.css">
+
+<section class="business-contact-header">
+    <div>
+        <p class="eyebrow"><a href="/lessons#topic-{{ topic.slug }}">Lessons</a> &rsaquo; Quiz result</p>
+        <h1 class="page-title">{{ topic.title }}</h1>
+    </div>
+</section>
+
+<article class="card quiz-score {% if passed %}quiz-score--passed{% else %}quiz-score--retry{% endif %}" role="status">
+    <p class="quiz-score__number">{{ score }} of {{ total }}</p>
+    {% if passed %}
+        <p><strong>Passed.</strong> It's now on your training record.</p>
+    {% else %}
+        <p><strong>Not quite: {{ pass_mark }} right are needed to pass.</strong>
+           Read the answers below, then try again. You'll get different questions.</p>
+    {% endif %}
+    <div class="quiz-actions">
+        {% if not passed %}
+            <a class="button button--primary" href="/lessons/quiz/{{ topic.slug }}">Try Again</a>
+        {% endif %}
+        <a class="button {% if passed %}button--primary{% else %}button--outline{% endif %}" href="/lessons">Back to Lessons</a>
+    </div>
+</article>
+
+<ol class="quiz-review">
+    {% for item in results %}
+        {% set question = item.question %}
+        <li class="card quiz-review__item {% if item.correct %}quiz-review__item--right{% else %}quiz-review__item--wrong{% endif %}">
+            <p class="quiz-review__verdict">{% if item.correct %}Right{% else %}Not quite{% endif %}</p>
+            <p class="quiz-review__prompt">{{ question.prompt }}</p>
+            {% if not item.correct %}
+                <p class="quiz-review__yours">
+                    Your answer: {{ question.options[item.chosen] if item.chosen is not none else "No answer" }}
+                </p>
+            {% endif %}
+            <p class="quiz-review__answer"><strong>Answer:</strong> {{ question.options[question.answer] }}</p>
+            <p class="quiz-review__why">{{ question.why }}</p>
+        </li>
+    {% endfor %}
+</ol>
+
+{% endblock %}

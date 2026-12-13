@@ -25,6 +25,7 @@ from app.routes import (
     report_it,
     email_preferences,
     inbound,
+    quizzes,
 )
 
 from app import config
@@ -194,4 +195,8 @@ app.include_router(
 
 app.include_router(
     inbound.router,
+)
+
+app.include_router(
+    quizzes.router,
 )

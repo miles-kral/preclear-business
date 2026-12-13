@@ -1,0 +1,57 @@
+{% extends "app_base.html" %}
+
+{% block title %}
+{{ topic.title }} Quiz | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Lessons
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/lessons.css">
+
+<section class="business-contact-header">
+    <div>
+        <p class="eyebrow"><a href="/lessons#topic-{{ topic.slug }}">Lessons</a> &rsaquo; Quiz</p>
+        <h1 class="page-title">{{ topic.title }}</h1>
+        <p class="page-description">
+            {{ questions|length }} questions. Get {{ pass_mark }} right to pass.
+            You'll see the answers, and why, when you finish.
+        </p>
+    </div>
+</section>
+
+{% if expired %}
+    <p class="quiz-notice" role="alert">
+        That quiz page was open too long to be marked, so here's a fresh one.
+    </p>
+{% endif %}
+
+<form class="quiz" method="post" action="/lessons/quiz/{{ topic.slug }}">
+    <input type="hidden" name="token" value="{{ token }}">
+
+    {% for question in questions %}
+        {% set q = loop.index0 %}
+        <fieldset class="card quiz-question">
+            <legend>
+                <span class="quiz-question__number">Question {{ loop.index }} of {{ questions|length }}</span>
+                {{ question.prompt }}
+            </legend>
+            {% for option in question.options %}
+                <label class="quiz-option">
+                    <input type="radio" name="q{{ q }}" value="{{ loop.index0 }}" required>
+                    <span>{{ option }}</span>
+                </label>
+            {% endfor %}
+        </fieldset>
+    {% endfor %}
+
+    <div class="quiz-actions">
+        <button class="button button--primary" type="submit">Finish Quiz</button>
+        <a class="button button--outline" href="/lessons#topic-{{ topic.slug }}">Back to Lessons</a>
+    </div>
+</form>
+
+{% endblock %}

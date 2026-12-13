@@ -67,6 +67,13 @@ Lessons
             <span data-progress="{{ (100 * team_met / warning_total)|round|int if warning_total else 0 }}"></span>
         </div>
 
+        <p class="lessons-quizzes">
+            <strong>{{ quizzes.values()|selectattr('passed_at')|list|length }}</strong> of {{ quiz_total }} topic quizzes passed by you.
+            {% if can_see_record %}
+                <a href="/lessons/record">Team training record</a>
+            {% endif %}
+        </p>
+
         <p class="lessons-filter">
             {% if only_met %}
                 Showing only signs met in your team's checks.
@@ -141,6 +148,22 @@ Lessons
                 <p>
                     {{ topic.intro }}
                 </p>
+                {% if topic.slug in quiz_topics %}
+                    {% set quiz = quizzes.get(topic.slug) %}
+                    <div class="lessons-topic__quiz">
+                        {% if quiz and quiz.passed_at %}
+                            <span class="lessons-quiz-badge lessons-quiz-badge--passed">
+                                Quiz passed {{ quiz.passed_at.strftime("%b") }} {{ quiz.passed_at.day }}
+                            </span>
+                            <a href="/lessons/quiz/{{ topic.slug }}">Take it again</a>
+                        {% else %}
+                            {% if quiz %}
+                                <span class="lessons-quiz-badge">Best so far: {{ quiz.best }} of {{ quiz.total }}</span>
+                            {% endif %}
+                            <a class="button button--outline" href="/lessons/quiz/{{ topic.slug }}">Take the Quiz</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
             </div>
 
             <div class="lessons-topic__steps">
