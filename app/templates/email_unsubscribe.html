@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/help.css">
+
+<section class="public-page">
+    <div class="public-page__container email-preferences-page">
+
+        {% if state == "confirm" %}
+
+            <header class="public-page__hero">
+                <span class="public-page__eyebrow">Email preferences</span>
+                <h1>Stop {{ email_name }}?</h1>
+                <p class="public-page__lead">
+                    {% if organization_name %}For your {{ organization_name }} account. {% endif %}
+                    You can turn it back on any time in My Account.
+                </p>
+            </header>
+
+            <form method="post" action="/email/unsubscribe?token={{ token|urlencode }}">
+                <button class="button button--primary" type="submit">Stop These Emails</button>
+            </form>
+
+        {% elif state == "done" %}
+
+            <header class="public-page__hero">
+                <span class="public-page__eyebrow">Email preferences</span>
+                <h1>Done. You won't get {{ email_name }} anymore.</h1>
+                <p class="public-page__lead">
+                    {% if organization_name %}This applies to your {{ organization_name }} account. {% endif %}
+                    To turn it back on, sign in and go to My Account.
+                </p>
+            </header>
+
+            <a class="button button--outline" href="/account#email-preferences">Email Settings</a>
+
+        {% else %}
+
+            <header class="public-page__hero">
+                <span class="public-page__eyebrow">Email preferences</span>
+                <h1>This link isn't working.</h1>
+                <p class="public-page__lead">
+                    It may have been copied incompletely. You can change which
+                    emails you get by signing in and going to My Account.
+                </p>
+            </header>
+
+            <a class="button button--primary" href="/account#email-preferences">Sign In to Email Settings</a>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

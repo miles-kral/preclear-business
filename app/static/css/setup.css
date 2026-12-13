@@ -1,0 +1,160 @@
+/* Dashboard: first-day setup checklist */
+
+.setup-checklist {
+    margin-bottom: 24px;
+    padding: 24px;
+    border: 1px solid #c7d7fe;
+    background: #f8faff;
+}
+
+.setup-checklist__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.setup-checklist__header h2 {
+    margin: 4px 0 6px;
+    color: #101828;
+    font-size: 1.25rem;
+}
+
+.setup-checklist__header p:last-child {
+    margin: 0;
+    color: #475467;
+}
+
+.setup-checklist__bar {
+    height: 8px;
+    margin: 18px 0 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e0e7ff;
+}
+
+.setup-checklist__fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #2563eb;
+}
+
+/* Widths as classes: the page's security policy doesn't allow inline styles. */
+.setup-checklist__fill--1-of-4 { width: 25%; }
+.setup-checklist__fill--2-of-4 { width: 50%; }
+.setup-checklist__fill--3-of-4 { width: 75%; }
+
+.setup-checklist__steps {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.setup-step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.setup-step__mark {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #eef2ff;
+    color: #1e40af;
+    font-weight: 700;
+}
+
+.setup-step__text {
+    display: grid;
+    flex: 1 1 260px;
+    gap: 2px;
+    min-width: 0;
+}
+
+.setup-step__text strong {
+    color: #101828;
+}
+
+.setup-step__text span {
+    color: #475467;
+}
+
+.setup-step--done {
+    background: #f6fef9;
+    border-color: #abefc6;
+}
+
+.setup-step--done .setup-step__mark {
+    background: #dcfae6;
+    color: #067647;
+}
+
+.setup-step__text .setup-step__status {
+    color: #067647;
+    font-weight: 600;
+}
+
+/* Email preference checkboxes (My Account and Settings) */
+
+.email-preferences-form {
+    display: grid;
+    gap: 14px;
+}
+
+.email-preference {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #475467;
+    line-height: 1.5;
+}
+
+.email-preference input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: #2563eb;
+}
+
+.email-preference strong {
+    display: block;
+    color: #101828;
+}
+
+.email-preference em {
+    display: block;
+    margin-top: 4px;
+    color: #912018;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.email-preferences-form button {
+    justify-self: start;
+}
+
+.email-preferences-note {
+    margin: 0;
+    color: #556070;
+    font-size: 0.9rem;
+}
+
+#lessons-email .email-preferences-form {
+    margin-top: 16px;
+}

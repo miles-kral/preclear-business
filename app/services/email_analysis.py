@@ -99,14 +99,23 @@ class _Assessment:
     def __init__(self) -> None:
         self.risk_level = "LOW"
         self.reasons: list[str] = []
+        # Warning-sign keys (see app/signals.py), in the order found.
+        self.signals: list[str] = []
 
-    def flag(self, risk_level: str, reason: str) -> None:
+    def add_signals(self, *keys) -> None:
+        for key in keys:
+            if key and key not in self.signals:
+                self.signals.append(key)
+
+    def flag(self, risk_level: str, reason: str, key: str | None = None) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
             self.risk_level = risk_level
         self.reasons.append(reason)
+        self.add_signals(key)
 
-    def note(self, reason: str) -> None:
+    def note(self, reason: str, key: str | None = None) -> None:
         self.reasons.append(reason)
+        self.add_signals(key)
 
     def raise_to(self, risk_level: str) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
@@ -392,6 +401,7 @@ def _check_sender(
         assessment.flag(
             "MEDIUM",
             "The email has no readable sender address.",
+            key="no_sender",
         )
         return
 
@@ -404,6 +414,7 @@ def _check_sender(
             f"Replies would go to {reply_address}, not to the sender "
             f"({from_address}). Scammers use this so your answer reaches "
             "them instead of the person you think you're writing to.",
+            key="reply_to_mismatch",
         )
 
     # A display name that contains a different email address, e.g.
@@ -414,6 +425,7 @@ def _check_sender(
             "HIGH",
             f"The sender's name shows the address {shown.group(0)}, but "
             f"the email was really sent from {from_address}.",
+            key="display_name_address",
         )
 
     brand = _brand_imitation(from_domain)
@@ -422,6 +434,7 @@ def _check_sender(
             "HIGH",
             f"The sending domain {from_registered} imitates {brand} but "
             f"is not a {brand} domain.",
+            key="sender_brand_lookalike",
         )
 
     name_tokens = set(re.split(r"[^a-z0-9]+", from_name.lower()))
@@ -436,6 +449,7 @@ def _check_sender(
                 "MEDIUM",
                 f"The sender's name says {name}, but the email came from "
                 f"{from_address}, which is not a {name} address.",
+                key="sender_name_brand",
             )
             break
 
@@ -444,7 +458,8 @@ def _check_sender(
         assessment.note(
             f"The email was sent from a free personal account "
             f"({from_registered}). That's normal for individuals but "
-            "unusual for a company's billing or payment requests."
+            "unusual for a company's billing or payment requests.",
+            key="free_email_sender",
         )
 
     if not from_domain.isascii() or "xn--" in from_domain:
@@ -455,6 +470,7 @@ def _check_sender(
                 f"The sending domain mixes letters from different "
                 f"alphabets ({decoded}), a common way to imitate a "
                 "familiar name.",
+                key="mixed_alphabets",
             )
 
     if return_address and _registered(return_domain) != from_registered:
@@ -502,12 +518,14 @@ def _check_authentication(
             "Sender verification failed: the receiving mail server "
             "reported a DMARC failure, meaning the email did not "
             "provably come from the domain it claims.",
+            key="dmarc_fail",
         )
     elif results.get("compauth") == "fail":
         assessment.flag(
             "MEDIUM",
             "Microsoft's mail system could not verify that this email "
             "came from the domain it claims.",
+            key="sender_unverified",
         )
     elif spf in {"fail", "softfail"} and dkim not in {"pass"}:
         assessment.flag(
@@ -515,6 +533,7 @@ def _check_authentication(
             "The sender's domain could not be verified (SPF did not pass "
             "and there was no valid DKIM signature). Forwarded messages "
             "can fail this check too.",
+            key="sender_unverified",
         )
     elif dmarc == "pass":
         assessment.note(
@@ -562,6 +581,7 @@ def _check_trusted_sender(
                 f"The email claims to come from {entry.label} "
                 f"({entry.domain}), {entry.description}, but sender "
                 "verification failed. Someone may be impersonating them.",
+                key="vendor_spoof",
             )
         elif auth.get("dmarc") == "pass":
             assessment.note(
@@ -587,6 +607,7 @@ def _check_trusted_sender(
                 f"{target.label} ({target.domain}), {target.description}. "
                 f"It {lookalike.reason}. Lookalike sender domains are how "
                 "most invoice fraud starts.",
+                key="sender_vendor_lookalike",
             )
         else:
             name = (details.get("from_name") or "").lower()
@@ -600,6 +621,7 @@ def _check_trusted_sender(
                         f"The sender's name says {candidate.label}, but the "
                         f"email came from {from_address}, not "
                         f"{candidate.domain}.",
+                        key="vendor_name_mismatch",
                     )
                     break
 
@@ -613,6 +635,7 @@ def _check_trusted_sender(
                 "HIGH",
                 f"Replies would go to {reply_to}, at a domain that "
                 f"imitates {target.label} ({target.domain}).",
+                key="reply_to_vendor_lookalike",
             )
 
 
@@ -629,7 +652,7 @@ def _check_requests(
     # caution; emails carry many other signals that decide the rest.
     for signal in find_signals(combined):
         found.append(signal.key)
-        assessment.flag("MEDIUM", signal.reason)
+        assessment.flag("MEDIUM", signal.reason, key=signal.key)
 
     details["requests"] = found
 
@@ -639,6 +662,7 @@ def _check_requests(
             "A private, urgent favor involving gift cards is one of the most "
             "common scams aimed at employees. Confirm with the person "
             "directly, by phone or in person.",
+            key="gift_card_favor",
         )
 
     if is_urgent(combined):
@@ -662,6 +686,7 @@ def _check_requests(
             "HIGH",
             "A request to change payment details coming from a free "
             "personal email account is a hallmark of invoice fraud.",
+            key="free_email_payment_change",
         )
 
 
@@ -673,7 +698,7 @@ def _link_mismatch(href_host: str, text: str) -> str | None:
         return None
 
     shown = re.sub(r"^https?://", "", text, flags=re.IGNORECASE)
-    shown_host = re.split(r"[/?#:]", shown, 1)[0].lower()
+    shown_host = re.split(r"[/?#:]", shown, maxsplit=1)[0].lower()
 
     if not shown_host or "." not in shown_host:
         return None
@@ -781,9 +806,11 @@ def _check_links(
                 "HIGH",
                 f"A link's text shows {item['mismatch']}, but it actually "
                 f"goes to {item['host']}.",
+                key="link_text_mismatch",
             )
 
         if result["risk_level"] != "LOW":
+            assessment.add_signals(*result.get("signals", []))
             flagged += 1
             if flagged <= 5:
                 worst = [
@@ -867,6 +894,7 @@ def _check_attachments(
 
         if result["risk_level"] != "LOW":
             assessment.raise_to(result["risk_level"])
+            assessment.add_signals(*result.get("signals", []))
             for reason in result["reasons"][:2]:
                 assessment.reasons.append(
                     f"Attachment {result['filename']}: {reason}"
@@ -914,6 +942,7 @@ def _check_attachments(
                     )
                     if code["risk_level"] != "LOW":
                         assessment.raise_to(code["risk_level"])
+                        assessment.add_signals(*code.get("signals", []))
                         for reason in code["reasons"][:2]:
                             assessment.reasons.append(
                                 f"QR code in {where}: {reason}"
@@ -932,7 +961,8 @@ def _check_attachments(
             "The email contains a QR code. Phishing emails use QR codes "
             "because the link is a picture, which email security filters "
             "can't read. Don't scan a code from an email you weren't "
-            "expecting."
+            "expecting.",
+            key="qr_in_email",
         )
 
     if len(attachments) > MAX_ATTACHMENTS_ANALYZED:
@@ -1154,6 +1184,7 @@ def analyze_email(
             "The email contains a form you can type into. Legitimate "
             "companies don't ask for information through forms inside "
             "an email.",
+            key="email_form",
         )
 
     if has_script:
@@ -1161,6 +1192,7 @@ def analyze_email(
             "MEDIUM",
             "The email contains script code, which legitimate business "
             "email doesn't need.",
+            key="email_script",
         )
 
     if remote_images:
@@ -1247,4 +1279,5 @@ def analyze_email(
         "decision": decision,
         "explanation": explanation,
         "reasons": assessment.reasons,
+        "signals": assessment.signals,
     }

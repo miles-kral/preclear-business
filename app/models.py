@@ -10,6 +10,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -89,6 +90,26 @@ class Organization(Base):
     name: Mapped[str] = mapped_column(
         String(180),
         nullable=False,
+    )
+
+    # Who staff should tell when they've clicked or opened something
+    # suspicious, e.g. "IT help desk at 555-0100 or it@example.com".
+    # Shown on results and the "Already clicked it?" page.
+    security_contact: Mapped[str | None] = mapped_column(
+        String(200),
+        nullable=True,
+    )
+
+    security_report_email: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    lessons_email_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
     )
 
     slug: Mapped[str] = mapped_column(
@@ -260,6 +281,20 @@ class Membership(Base):
         Boolean,
         default=True,
         nullable=False,
+    )
+
+    lessons_email: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+
+    summary_email: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -1077,4 +1112,43 @@ class Feedback(Base):
         default=utc_now,
         nullable=False,
         index=True,
+    )
+
+
+class TrialRequest(Base):
+    """A request for a trial subscription from the public site."""
+
+    __tablename__ = "trial_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    company_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    team_size: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="new")
+    evaluation_id: Mapped[int | None] = mapped_column(
+        ForeignKey("evaluation_invitations.id"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+
+
+class ScheduledEmailLog(Base):
+    """One row per scheduled email sent, so a retried run never sends twice."""
+
+    __tablename__ = "scheduled_email_log"
+    __table_args__ = (
+        UniqueConstraint("kind", "period", "membership_id", name="uq_scheduled_email_once"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    period: Mapped[str] = mapped_column(String(20), nullable=False)
+    membership_id: Mapped[int] = mapped_column(ForeignKey("memberships.id"), nullable=False)
+    organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), nullable=False)
+    detail: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    sent_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
     )

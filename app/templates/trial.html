@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/trial.css">
+
+{% if turnstile_site_key %}
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+
+<section class="public-contact trial-page">
+
+    <div class="public-contact__container">
+
+        <header class="public-contact__hero">
+            <span class="eyebrow">Free trial</span>
+            <h1>Try PreClear Business with your team.</h1>
+            <p>
+                Check real files, links, emails, text messages and QR codes
+                from your own inboxes before you buy. No credit card needed.
+            </p>
+        </header>
+
+        {% if sent %}
+            <div class="business-contact-success" role="status">
+                <strong>Thank you. Your trial request has been received.</strong>
+                <p>
+                    We'll review it and email you a link to set up your
+                    account.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if invalid %}
+            <div class="trial-form-error" role="alert">
+                Please enter your name, your company and a valid email address.
+            </div>
+        {% endif %}
+
+        <div class="public-contact__grid">
+
+            <div class="public-contact__main">
+                <article class="card business-contact-panel">
+
+                    <div class="business-contact-panel__header">
+                        <div>
+                            <p class="eyebrow">Request a trial subscription</p>
+                            <h2>Tell us about your team.</h2>
+                            <p>A few details so we can set up the right trial.</p>
+                        </div>
+                    </div>
+
+                    <form class="business-contact-form" method="post" action="/trial">
+
+                        <div class="business-honeypot" aria-hidden="true">
+                            <label for="website">Website</label>
+                            <input id="website" type="text" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="business-contact-form__grid">
+                            <label class="business-form-field">
+                                <span>Your name</span>
+                                <input type="text" name="name" maxlength="120" autocomplete="name" required>
+                            </label>
+
+                            <label class="business-form-field">
+                                <span>Company</span>
+                                <input type="text" name="company_name" maxlength="160" autocomplete="organization" required>
+                            </label>
+
+                            <label class="business-form-field">
+                                <span>Work email</span>
+                                <input type="email" name="email" maxlength="255" autocomplete="email" required>
+                            </label>
+
+                            <label class="business-form-field">
+                                <span>Team size</span>
+                                <select name="team_size">
+                                    <option value="">Choose one</option>
+                                    {% for size in team_sizes %}
+                                        <option value="{{ size }}">{{ size }} people</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                        </div>
+
+                        <label class="business-form-field">
+                            <span>What would you like to check? (optional)</span>
+                            <textarea
+                                name="message"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="For example: invoices from vendors, links in customer emails, or files from job applicants."
+                            ></textarea>
+                        </label>
+
+                        {% if turnstile_site_key %}
+                            <div class="business-contact-form__turnstile">
+                                <div
+                                    class="cf-turnstile"
+                                    data-sitekey="{{ turnstile_site_key }}"
+                                    data-theme="light"
+                                    data-action="business_trial"
+                                ></div>
+                            </div>
+                        {% endif %}
+
+                        <div class="business-contact-form__actions">
+                            <button class="button button--primary" type="submit">
+                                Request a Trial
+                            </button>
+                        </div>
+
+                    </form>
+                </article>
+            </div>
+
+            <aside class="public-contact__side">
+
+                <article class="card business-contact-panel">
+                    <p class="eyebrow">What's included</p>
+                    <h2>The full {{ plan.name }} plan</h2>
+                    <ul class="trial-includes">
+                        <li>{{ "{:,}".format(plan.analysis_limit) }} analyses a month</li>
+                        <li>Up to {{ plan.team_member_limit }} team members</li>
+                        <li>Files, links, emails, text messages and QR codes</li>
+                        <li>The Decision Ledger and evidence records</li>
+                        <li>Lessons that explain every warning sign</li>
+                    </ul>
+                </article>
+
+                <article class="card business-contact-panel">
+                    <p class="eyebrow">How it works</p>
+                    <h2>Three steps</h2>
+                    <ol class="trial-steps">
+                        <li>Send this request.</li>
+                        <li>We email you a link to set up your account.</li>
+                        <li>
+                            Your trial starts when you set up the account.
+                            Nothing is charged when it ends. To keep going,
+                            choose a plan.
+                        </li>
+                    </ol>
+                    <a class="button button--outline button--full" href="/pricing">
+                        Compare Plans
+                    </a>
+                </article>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -112,6 +112,8 @@ Trust Decision
         {{ analysis.explanation }}
     </p>
 
+    {% include "_clicked_callout.html" %}
+
 
     <section class="business-result-section">
 
@@ -145,6 +147,8 @@ Trust Decision
         </ul>
 
     </section>
+
+    {% include "_lessons.html" %}
 
     {% if not is_email and not is_qr and not is_text %}
     <section class="business-result-section">

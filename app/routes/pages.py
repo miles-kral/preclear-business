@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import (
     HTMLResponse,
     PlainTextResponse,
     Response,
 )
 from fastapi.templating import Jinja2Templates
-from app.plans import get_plan_config
+from app.dependencies import get_current_organization
+from app.models import Organization
+from app.plans import PLAN_CONFIG, get_plan_config
 from app.config import APP_BASE_URL
 
 
@@ -32,9 +34,9 @@ def home_page(
                 "PreClear Business | Know Before You Trust"
             ),
             "meta_description": (
-                "PreClear Business helps organizations inspect "
-                "external files before internal access and maintain "
-                "clear, auditable evidence behind every trust decision."
+                "PreClear Business checks outside files, links, emails, "
+                "text messages and QR codes before your team trusts them, "
+                "and keeps clear, auditable evidence behind every decision."
             ),
             "canonical_url": f"{APP_BASE_URL}/",
         },
@@ -181,9 +183,12 @@ def sitemap():
         "/pricing",
         "/about",
         "/security",
+        "/help",
+        "/help/clicked",
         "/privacy",
         "/terms",
         "/contact",
+        "/trial",
     ]
 
     entries = "\n".join(
@@ -241,4 +246,61 @@ def robots():
 
     return PlainTextResponse(
         content=content,
+    )
+
+
+@router.get(
+    "/help",
+    response_class=HTMLResponse,
+)
+def help_page(
+    request: Request,
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="help.html",
+        context={
+            "active_page": "help",
+            "page_title": "Help | PreClear Business",
+            "meta_description": (
+                "How to read PreClear results, check emails, links, texts "
+                "and QR codes, what PreClear keeps, and how admins set up "
+                "their team."
+            ),
+            "canonical_url": f"{APP_BASE_URL}/help",
+            # Read from the plan settings, so the page can't drift from them.
+            "plans": [PLAN_CONFIG[key] for key in ("small_business", "enterprise")],
+        },
+    )
+
+
+@router.get(
+    "/help/clicked",
+    response_class=HTMLResponse,
+)
+def help_clicked_page(
+    request: Request,
+    current_organization: Organization | None = Depends(get_current_organization),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="help_clicked.html",
+        context={
+            "active_page": "help",
+            "page_title": "Already Clicked It? | PreClear Business",
+            "meta_description": (
+                "What to do right away if you clicked a suspicious link, "
+                "opened a file, typed a password or sent money to a scammer."
+            ),
+            "canonical_url": f"{APP_BASE_URL}/help/clicked",
+            # Signed-in staff see their own organization's contact.
+            "security_contact": (
+                current_organization.security_contact
+                if current_organization
+                else None
+            ),
+            "organization_name": (
+                current_organization.name if current_organization else None
+            ),
+        },
     )

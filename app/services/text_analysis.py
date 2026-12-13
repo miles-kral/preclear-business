@@ -63,14 +63,23 @@ class _Assessment:
     def __init__(self) -> None:
         self.risk_level = "LOW"
         self.reasons: list[str] = []
+        # Warning-sign keys (see app/signals.py), in the order found.
+        self.signals: list[str] = []
 
-    def flag(self, risk_level: str, reason: str) -> None:
+    def add_signals(self, *keys) -> None:
+        for key in keys:
+            if key and key not in self.signals:
+                self.signals.append(key)
+
+    def flag(self, risk_level: str, reason: str, key: str | None = None) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
             self.risk_level = risk_level
         self.reasons.append(reason)
+        self.add_signals(key)
 
-    def note(self, reason: str) -> None:
+    def note(self, reason: str, key: str | None = None) -> None:
         self.reasons.append(reason)
+        self.add_signals(key)
 
     def raise_to(self, risk_level: str) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
@@ -181,11 +190,12 @@ def analyze_text(message: str, trusted=None) -> dict:
             "decision": result["decision"],
             "recognized": _recognized(link_details),
             "reasons": result["reasons"],
+            "signals": result.get("signals", []),
         })
 
     # Wording first: what the message asks for.
     for signal in signals:
-        assessment.flag("HIGH" if signal.serious else "MEDIUM", signal.reason)
+        assessment.flag("HIGH" if signal.serious else "MEDIUM", signal.reason, key=signal.key)
 
     keys = set(details["signals"])
     story_keys = keys - {"boss_favor"}
@@ -196,6 +206,7 @@ def analyze_text(message: str, trusted=None) -> dict:
             "A private, urgent favor involving gift cards is one of the most "
             "common scams aimed at employees. Confirm with the person "
             "directly, by phone or in person.",
+            key="gift_card_favor",
         )
 
     unrecognized = [item for item in link_items if not item["recognized"]]
@@ -210,6 +221,7 @@ def analyze_text(message: str, trusted=None) -> dict:
             f"The message tells a story meant to make you act, and links to "
             f"{hosts}, which PreClear doesn't recognize as the company's own "
             "website. This combination is how most text scams work.",
+            key="story_with_unknown_link",
         )
 
     # A trusted company named in the text, linking somewhere else.
@@ -224,6 +236,7 @@ def analyze_text(message: str, trusted=None) -> dict:
                     "HIGH",
                     f"The message mentions {entry.label}, but its link goes "
                     f"to {unrecognized[0]['host']}, not {entry.domain}.",
+                    key="text_vendor_mismatch",
                 )
                 break
 
@@ -231,6 +244,7 @@ def analyze_text(message: str, trusted=None) -> dict:
     for item in link_items:
         if item["risk_level"] != "LOW":
             assessment.raise_to(item["risk_level"])
+            assessment.add_signals(*item["signals"])
             for reason in [
                 r for r in item["reasons"]
                 if not r.startswith("The link does not use an encrypted")
@@ -341,4 +355,5 @@ def analyze_text(message: str, trusted=None) -> dict:
         "decision": decision,
         "explanation": explanation,
         "reasons": assessment.reasons,
+        "signals": assessment.signals,
     }

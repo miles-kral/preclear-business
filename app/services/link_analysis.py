@@ -275,20 +275,30 @@ class _Assessment:
     def __init__(self) -> None:
         self.risk_level = "LOW"
         self.reasons: list[str] = []
+        # Warning-sign keys (see app/signals.py), in the order found.
+        self.signals: list[str] = []
 
-    def flag(self, risk_level: str, reason: str) -> None:
+    def add_signals(self, *keys) -> None:
+        for key in keys:
+            if key and key not in self.signals:
+                self.signals.append(key)
+
+    def flag(self, risk_level: str, reason: str, key: str | None = None) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
             self.risk_level = risk_level
         self.reasons.append(reason)
+        self.add_signals(key)
 
-    def note(self, reason: str) -> None:
+    def note(self, reason: str, key: str | None = None) -> None:
         self.reasons.append(reason)
+        self.add_signals(key)
 
     def absorb(self, other: "_Assessment", prefix: str) -> None:
         if RISK_ORDER[other.risk_level] > RISK_ORDER[self.risk_level]:
             self.risk_level = other.risk_level
         for reason in other.reasons:
             self.reasons.append(f"{prefix}{reason}")
+        self.add_signals(*other.signals)
 
     @property
     def decision(self) -> str:
@@ -467,6 +477,7 @@ def _check_brand(
                 f"The address mentions {name}, but {registered_domain} "
                 f"is not a {name} domain. The real owner of a link is "
                 "the part just before the domain ending.",
+                key="brand_mention",
             )
             return True
 
@@ -494,6 +505,7 @@ def _check_brand(
                 f"The domain {registered_domain} closely resembles "
                 f"{name}'s name but is not owned by {name}. Lookalike "
                 "domains are a common phishing technique.",
+                key="brand_lookalike",
             )
             return True
 
@@ -515,6 +527,7 @@ def _check_brand(
                 f"The domain {registered_domain} contains "
                 + ("a disguised spelling of " if disguised else "")
                 + f"{name}'s name but is not a {name} domain.",
+                key="brand_in_name",
             )
             return True
 
@@ -558,6 +571,7 @@ def _check_trusted(
             f"({entry.domain}), {entry.description}. It "
             f"{lookalike.reason}. This is how invoice and payment fraud "
             "usually starts.",
+            key="vendor_lookalike",
         )
 
     return False
@@ -586,12 +600,14 @@ def _check_host(
                 "HIGH",
                 f"The address hides a numeric IP address ({ip}) in a "
                 "disguised format. Legitimate links almost never do this.",
+                key="disguised_ip",
             )
         else:
             assessment.flag(
                 "MEDIUM",
                 "The link points to a numeric IP address instead of a "
                 "named website, which legitimate businesses rarely use.",
+                key="ip_address_link",
             )
 
         if ip.is_private or ip.is_loopback or ip.is_link_local:
@@ -600,6 +616,7 @@ def _check_host(
                 "The IP address belongs to a private or internal "
                 "network, so the link would reach a device inside a "
                 "network rather than a public website.",
+                key="private_network_link",
             )
         return
 
@@ -627,12 +644,14 @@ def _check_host(
                 f"({', '.join(sorted(s.title() for s in scripts))}). "
                 f"It displays as {decoded} but is really {host}. This is "
                 "a common way to imitate a familiar name.",
+                key="mixed_alphabets",
             )
         else:
             assessment.flag(
                 "MEDIUM",
                 f"The domain uses international characters. It displays "
                 f"as {decoded}; check that it is the site you expect.",
+                key="international_characters",
             )
 
     extracted = _EXTRACT(host)
@@ -641,6 +660,7 @@ def _check_host(
         assessment.flag(
             "MEDIUM",
             "The address does not end in a recognized domain ending.",
+            key="unknown_ending",
         )
         details["registered_domain"] = host
         return
@@ -663,6 +683,7 @@ def _check_host(
             f"This is a shortened link ({host}), which hides its real "
             "destination. PreClear does not follow links, so the final "
             "address can't be checked. Ask the sender for the full link.",
+            key="shortened_link",
         )
         details["shortener"] = True
 
@@ -673,6 +694,7 @@ def _check_host(
             f"({host if host in SHARED_HOSTING_HOSTS else registered}) where "
             "anyone can publish a page. Fake sign-in pages are often "
             "hosted on services like this.",
+            key="shared_hosting",
         )
         details["shared_hosting"] = True
 
@@ -706,6 +728,7 @@ def _check_host(
             "HIGH" if impersonates else "MEDIUM",
             f"The address uses words like {words}, which phishing "
             "pages use to look official.",
+            key="lure_words",
         )
 
     if tld in FILE_LIKE_TLDS:
@@ -713,12 +736,14 @@ def _check_host(
             "MEDIUM",
             f"The domain ends in .{tld}, which looks like a file name "
             "and can be mistaken for an attachment.",
+            key="file_like_ending",
         )
     elif tld in OFTEN_ABUSED_TLDS:
         assessment.flag(
             "HIGH" if impersonates else "MEDIUM",
             f"This domain ending (.{tld}) is often seen in phishing and "
             "scam links, though legitimate sites use it too.",
+            key="abused_ending",
         )
 
     subdomain_labels = [
@@ -730,6 +755,7 @@ def _check_host(
             "MEDIUM",
             "The address has an unusually long chain of subdomains, "
             "which can push the real domain out of view.",
+            key="long_subdomains",
         )
 
 
@@ -748,6 +774,7 @@ def _check_path(
         assessment.flag(
             "HIGH",
             f"The link appears to download a program ({extension} file).",
+            key="program_download",
         )
     elif extension in (
         CAUTION_EXTENSIONS | DISK_IMAGE_EXTENSIONS | MACRO_EXTENSIONS
@@ -756,6 +783,7 @@ def _check_path(
             "MEDIUM",
             f"The link appears to download a {extension} file, which "
             "deserves verification before opening.",
+            key="risky_download",
         )
 
 
@@ -829,6 +857,7 @@ def _assess(
             "HIGH",
             f"This is a {scheme}: link, which can run code or open local "
             "files instead of opening a web page.",
+            key="dangerous_scheme",
         )
         return assessment
 
@@ -853,6 +882,7 @@ def _assess(
             f"This {scheme}: link opens a program on your computer "
             "instead of a web page. Links like this have been used to "
             "run malicious code.",
+            key="app_link",
         )
         return assessment
 
@@ -861,6 +891,7 @@ def _assess(
             "MEDIUM",
             "The address contains backslashes, which browsers treat as "
             "slashes. This is sometimes used to confuse link checkers.",
+            key="backslashes",
         )
         link = link.replace("\\", "/")
         details["link"] = link
@@ -880,6 +911,7 @@ def _assess(
             "HIGH",
             "The domain name contains encoded characters, which hides "
             "what site the link really points to.",
+            key="encoded_domain",
         )
         host = unquote(host).lower()
 
@@ -888,7 +920,8 @@ def _assess(
     if scheme == "http":
         assessment.note(
             "The link does not use an encrypted connection (https). "
-            "Never enter a password on a page that isn't https."
+            "Never enter a password on a page that isn't https.",
+            key="unencrypted_link",
         )
 
     if parts.username is not None:
@@ -897,6 +930,7 @@ def _assess(
             f'The address contains an "@" trick: the text before "@" '
             f"({unquote(parts.username)}) is ignored, and the link really "
             f"goes to {host}.",
+            key="at_sign_trick",
         )
 
     if port is not None and port not in {80, 443}:
@@ -904,6 +938,7 @@ def _assess(
             "MEDIUM",
             f"The link uses an unusual network port ({port}), which "
             "ordinary business websites rarely need.",
+            key="unusual_port",
         )
 
     wrapped = _unwrap_security_link(host, parts.path, parts.query)
@@ -923,6 +958,7 @@ def _assess(
                 "MEDIUM",
                 f"The link was rewritten by {service}, but the original "
                 "address inside it could not be read.",
+                key="unreadable_wrapped_link",
             )
             return assessment
 
@@ -942,6 +978,7 @@ def _assess(
         assessment.flag(
             "MEDIUM",
             "Much of the address is encoded, which can hide where it leads.",
+            key="heavily_encoded",
         )
 
     if depth < MAX_NESTING_DEPTH:
@@ -963,6 +1000,7 @@ def _assess(
                 "MEDIUM",
                 f"The link carries a second address ({inner_host}) and may "
                 "redirect you there.",
+                key="hidden_redirect",
             )
             assessment.absorb(inner_assessment, f"Second address: ")
 
@@ -1014,6 +1052,7 @@ def _check_reputation(
             "HIGH",
             f"VirusTotal reports {malicious} security vendors flag "
             f"{host} as malicious.",
+            key="link_reported_malicious",
         )
     elif malicious == 1 or suspicious > 0:
         count = malicious + suspicious
@@ -1022,6 +1061,7 @@ def _check_reputation(
             f"VirusTotal reports {count} security vendor"
             f"{'' if count == 1 else 's'} flag {host} as malicious or "
             "suspicious.",
+            key="link_reported_suspicious",
         )
     else:
         assessment.note(
@@ -1056,6 +1096,7 @@ def analyze_link(
             "The link contained invisible characters, which can make an "
             "address look different from where it really goes. PreClear "
             "removed them before checking.",
+            key="invisible_characters",
         )
 
     if "defanged" in input_notes:
@@ -1150,4 +1191,5 @@ def analyze_link(
         "decision": decision,
         "explanation": explanation,
         "reasons": assessment.reasons,
+        "signals": assessment.signals,
     }

@@ -344,3 +344,14 @@
     background: #fef3f2;
     color: #b42318;
 }
+
+/* Sample scam text from the setup checklist */
+.business-text-sample-note {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid #c7d7fe;
+    border-radius: 10px;
+    background: #f5f8ff;
+    color: #1e3a8a;
+    font-weight: 600;
+}

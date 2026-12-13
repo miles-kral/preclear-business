@@ -286,3 +286,163 @@ def send_feedback_email(
     resend.Emails.send(
         params
     )
+
+
+def send_trial_request_notice(
+    *,
+    name: str,
+    company_name: str,
+    email: str,
+    team_size: str | None,
+    message: str | None,
+    review_url: str,
+) -> None:
+    """Tell the PreClear team a trial was requested. Goes only to our own address."""
+    if not resend.api_key:
+        raise RuntimeError(
+            "RESEND_API_KEY is not configured."
+        )
+
+    sales_email = os.getenv(
+        "SALES_CONTACT_EMAIL",
+        "",
+    )
+
+    if not sales_email:
+        raise RuntimeError(
+            "SALES_CONTACT_EMAIL is not configured."
+        )
+
+    params: resend.Emails.SendParams = {
+        "from": (
+            f"PreClear Business "
+            f"<{CONTACT_FROM_EMAIL}>"
+        ),
+        "to": [sales_email],
+        "reply_to": email,
+        "subject": (
+            "PreClear Business Trial Request - "
+            f"{company_name}"
+        ),
+        "text": (
+            "New PreClear Business trial request\n\n"
+            f"Company: {company_name}\n"
+            f"Name: {name}\n"
+            f"Email: {email}\n"
+            f"Team size: {team_size or 'Not provided'}\n\n"
+            "What they want to check:\n"
+            f"{message or 'Not provided.'}\n\n"
+            "Review and create the trial:\n"
+            f"{review_url}\n"
+        ),
+    }
+
+    resend.Emails.send(
+        params
+    )
+
+
+def send_trial_invitation_email(
+    *,
+    email: str,
+    invite_url: str,
+    access_days: int,
+) -> None:
+    """Send an approved trial link. Fixed wording: nothing the requester typed is repeated."""
+    if not resend.api_key:
+        raise RuntimeError(
+            "RESEND_API_KEY is not configured."
+        )
+
+    params: resend.Emails.SendParams = {
+        "from": (
+            f"PreClear Business "
+            f"<{CONTACT_FROM_EMAIL}>"
+        ),
+        "to": [email],
+        "subject": "Your PreClear Business trial is ready",
+        "text": (
+            "Hello,\n\n"
+            "Thank you for your interest in PreClear Business. "
+            "Your trial of the Small Business plan is ready.\n\n"
+            "Use the link below to set up your account:\n\n"
+            f"{invite_url}\n\n"
+            f"Your trial lasts {access_days} days from when you "
+            "set up your account. No credit card is needed. "
+            "This link expires in 7 days.\n\n"
+            "If you didn't request a trial, you can ignore "
+            "this email.\n\n"
+            "PreClear Business\n"
+            "Know before you trust."
+        ),
+    }
+
+    resend.Emails.send(
+        params
+    )
+
+
+def send_security_report_email(
+    *,
+    to: list[str],
+    reply_to: str,
+    subject: str,
+    text: str,
+    pdf_bytes: bytes,
+    pdf_filename: str,
+) -> None:
+    """Send a staff member's Report to IT, with the evidence record attached."""
+    if not resend.api_key:
+        raise RuntimeError(
+            "RESEND_API_KEY is not configured."
+        )
+
+    params: resend.Emails.SendParams = {
+        "from": (
+            f"PreClear Business "
+            f"<{CONTACT_FROM_EMAIL}>"
+        ),
+        "to": to,
+        "reply_to": reply_to,
+        "subject": subject,
+        "text": text,
+        "attachments": [
+            {
+                "filename": pdf_filename,
+                "content": list(pdf_bytes),
+                "content_type": "application/pdf",
+            }
+        ],
+    }
+
+    resend.Emails.send(
+        params
+    )
+
+
+def send_scheduled_email(to: str, email) -> None:
+    """Send a weekly lesson or monthly summary (see app.services.scheduled_emails)."""
+    if not resend.api_key:
+        raise RuntimeError(
+            "RESEND_API_KEY is not configured."
+        )
+
+    params: resend.Emails.SendParams = {
+        "from": (
+            f"PreClear Business "
+            f"<{CONTACT_FROM_EMAIL}>"
+        ),
+        "to": [to],
+        "subject": email.subject,
+        "text": email.text,
+        "html": email.html,
+        # One-click unsubscribe in Gmail, Outlook and Apple Mail (RFC 8058).
+        "headers": {
+            "List-Unsubscribe": f"<{email.unsubscribe}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+    }
+
+    resend.Emails.send(
+        params
+    )

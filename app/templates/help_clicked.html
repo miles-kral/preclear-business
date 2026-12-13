@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}
+Already Clicked It? | PreClear Business
+{% endblock %}
+
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/help.css">
+
+<section class="public-page">
+
+    <div class="public-page__container">
+
+
+        <header class="public-page__hero">
+
+            <span class="public-page__eyebrow">
+                ALREADY CLICKED IT?
+            </span>
+
+            <h1>
+                It happens. Acting quickly limits the damage.
+            </h1>
+
+            <p class="public-page__lead">
+                Clicking a bad link, opening a file or replying to a
+                scam is common, and the minutes afterwards matter most.
+                Start with the three steps below, then open the section
+                that matches what happened.
+            </p>
+
+        </header>
+
+
+        <section class="public-page__section help-now" aria-labelledby="right-now">
+
+            <h2 id="right-now">
+                At work? Do these three things right now
+            </h2>
+
+            <ol class="help-now__steps">
+                <li>
+                    <strong>Tell your IT or security team right away.</strong>
+                    {% if security_contact %}
+                        For {{ organization_name }}, that's
+                        <strong>{{ security_contact }}</strong>.
+                    {% endif %}
+                    Tell them even if nothing seems wrong. They can
+                    often block the damage before it starts, and nobody
+                    gets in trouble for reporting quickly.
+                </li>
+                <li>
+                    <strong>Don't delete anything.</strong>
+                    Keep the email or message, and don't wipe, reset or
+                    turn off your computer unless IT asks. If IT tells
+                    you to, disconnect from Wi-Fi or unplug the network
+                    cable.
+                </li>
+                <li>
+                    <strong>Change any password you typed, from a different, trusted device.</strong>
+                    Start with the account you entered it into, then
+                    anywhere else you use the same password.
+                </li>
+            </ol>
+
+            <p class="help-now__personal">
+                On a personal device or account? The same steps apply:
+                change passwords from a trusted device, and call your bank
+                or card company if money or card details were involved.
+            </p>
+
+        </section>
+
+
+        <section class="public-page__section">
+
+            <h2>
+                What happened?
+            </h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="opened-link">
+                    <summary>I opened a link or scanned a QR code</summary>
+                    <div>
+                        <p>
+                            If you only opened the page and didn't type
+                            anything or download anything, the risk is
+                            usually low. Close the page.
+                        </p>
+                        <ul>
+                            <li>Tell IT what you opened and when, so they can check it.</li>
+                            <li>If you typed a password, see <a href="#typed-password">I typed a password</a>.</li>
+                            <li>If something downloaded, see <a href="#opened-file">I opened a file</a>.</li>
+                            <li>If the page asked you to call a number or install something, don't. See <a href="#remote-access">Someone had remote access</a> if you already did.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="typed-password">
+                    <summary>I typed a password</summary>
+                    <div>
+                        <ul>
+                            <li>Change that password now, from a different device you trust, by going to the site yourself, not through the link.</li>
+                            <li>Change it anywhere else you use the same password.</li>
+                            <li>Tell IT. For a work account they can sign out other sessions and check for hidden email forwarding rules attackers often add.</li>
+                            <li>Turn on two-step sign-in if it isn't already on.</li>
+                            <li>Watch for sign-in approval requests you didn't start, and deny them.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="approved-sign-in">
+                    <summary>I approved a sign-in or shared a code</summary>
+                    <div>
+                        <p>
+                            A sign-in code or approval is the last lock on
+                            an account, so treat this as urgent.
+                        </p>
+                        <ul>
+                            <li>Tell IT immediately so they can end the attacker's session.</li>
+                            <li>Change the account's password from a trusted device.</li>
+                            <li>Deny any further approval requests you didn't start.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="opened-file">
+                    <summary>I opened a file or enabled macros</summary>
+                    <div>
+                        <ul>
+                            <li>Stop working on that computer and tell IT right away.</li>
+                            <li>Don't delete the file or the email: IT may need them.</li>
+                            <li>If IT asks, disconnect from Wi-Fi or unplug the network cable, but don't turn the computer off.</li>
+                            <li>Change important passwords from a different device.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="remote-access">
+                    <summary>Someone had remote access to my computer</summary>
+                    <div>
+                        <ul>
+                            <li>Disconnect from the internet (turn off Wi-Fi or unplug the cable).</li>
+                            <li>Tell IT. At home, have the computer checked by someone you trust.</li>
+                            <li>Change passwords from a different device, starting with email and banking.</li>
+                            <li>Call your bank if you opened any bank or payment site while they were connected.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="sent-money">
+                    <summary>I sent a payment or changed a vendor's bank details</summary>
+                    <div>
+                        <p>
+                            Speed matters most here. The FBI advises
+                            contacting your bank as soon as the fraud is
+                            recognized.
+                        </p>
+                        <ul>
+                            <li>Call your bank now. Ask them to recall or reverse the transfer, and to request a Hold Harmless Letter or Letter of Indemnity from the receiving bank.</li>
+                            <li>Tell your finance team and management.</li>
+                            <li>File a complaint at <a href="https://www.ic3.gov/" rel="noopener">IC3.gov</a>, including the banking details of the transfer.</li>
+                            <li>Contact the real vendor at a number from your own records, and undo any bank details changed in your systems.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="gift-cards">
+                    <summary>I bought gift cards and sent the codes</summary>
+                    <div>
+                        <ul>
+                            <li>Tell the company that issued the cards right away that they were used in a scam. Use the number on the card or the company's own website.</li>
+                            <li>Keep the cards and receipts; you'll need them.</li>
+                            <li>Report it to the FTC at <a href="https://reportfraud.ftc.gov/" rel="noopener">ReportFraud.ftc.gov</a>, and tell IT or your manager if it started at work.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="gave-card">
+                    <summary>I gave my card details</summary>
+                    <div>
+                        <ul>
+                            <li>Call the card company using the number on the back of the card. Ask to block the card and dispute any charges.</li>
+                            <li>For a company card, tell your finance team too.</li>
+                            <li>Check statements for unfamiliar charges over the next few months.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="gave-personal-details">
+                    <summary>I gave my Social Security number or personal details</summary>
+                    <div>
+                        <ul>
+                            <li>Report it at <a href="https://www.identitytheft.gov/" rel="noopener">IdentityTheft.gov</a>, which gives you a free personal recovery plan.</li>
+                            <li>Consider a credit freeze with each of the three credit bureaus (Equifax, Experian and TransUnion), which stops new accounts being opened in your name.</li>
+                            <li>Or place a free one-year fraud alert by contacting one bureau, which tells the other two.</li>
+                            <li>If it was an employee's or customer's details, tell IT and management: the company may have obligations to act.</li>
+                        </ul>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section">
+
+            <h2>
+                Report it
+            </h2>
+
+            <p>
+                Reporting helps stop the same scam reaching others. At
+                work, use your company's own reporting process first.
+            </p>
+
+            <ul class="help-report">
+                <li><strong>Phishing emails:</strong> forward them to the Anti-Phishing Working Group at <a href="mailto:reportphishing@apwg.org">reportphishing@apwg.org</a>.</li>
+                <li><strong>Scam texts:</strong> forward them to 7726 (SPAM), which helps your mobile carrier block similar messages.</li>
+                <li><strong>Any scam or fraud:</strong> report it to the FTC at <a href="https://reportfraud.ftc.gov/" rel="noopener">ReportFraud.ftc.gov</a>.</li>
+                <li><strong>Payment and business email fraud:</strong> file at <a href="https://www.ic3.gov/" rel="noopener">IC3.gov</a>.</li>
+                <li><strong>Identity theft:</strong> <a href="https://www.identitytheft.gov/" rel="noopener">IdentityTheft.gov</a>.</li>
+            </ul>
+
+        </section>
+
+
+        <section class="public-page__section">
+
+            <h2>
+                Watch for these in the coming weeks
+            </h2>
+
+            <ul>
+                <li>Sign-in approval requests or password-reset emails you didn't ask for.</li>
+                <li>Replies to emails you never sent, a sign that your account is sending mail.</li>
+                <li>Unfamiliar charges on bank or card statements.</li>
+                <li>"Recovery" offers promising to get your money back for a fee: these are a second scam.</li>
+            </ul>
+
+            <p class="help-sources">
+                Based on guidance from the
+                <a href="https://consumer.ftc.gov/consumer-alerts/2025/04/protect-yourself-phishing-scams" rel="noopener">FTC on phishing</a>,
+                <a href="https://consumer.ftc.gov/consumer-alerts/2023/06/have-you-been-getting-scammy-text-messages" rel="noopener">scam texts</a>,
+                <a href="https://www.consumer.ftc.gov/blog/2020/09/did-someone-tell-you-pay-gift-cards-its-scam" rel="noopener">gift card scams</a>
+                and <a href="https://consumer.ftc.gov/articles/0005-identity-theft" rel="noopener">identity theft</a>,
+                and the <a href="https://ic3.gov/Home/BEC" rel="noopener">FBI on business email compromise</a>.
+                This page is general guidance, not legal advice.
+            </p>
+
+        </section>
+
+
+    </div>
+
+</section>
+
+<script src="/static/js/help.js" defer></script>
+
+{% endblock %}

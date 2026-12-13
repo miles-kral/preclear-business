@@ -1,0 +1,153 @@
+/* Help and "Already clicked it?" pages. Text colours meet WCAG AA. */
+
+.help-now {
+    padding: 22px 24px;
+
+    border: 1px solid #fec84b;
+    border-left: 5px solid #dc6803;
+    border-radius: 16px;
+
+    background: #fffaeb;
+}
+
+.help-now h2 {
+    margin-top: 0;
+}
+
+.help-now__steps {
+    display: grid;
+
+    gap: 12px;
+
+    margin: 0;
+    padding-left: 22px;
+
+    line-height: 1.6;
+}
+
+.help-now__personal {
+    margin: 16px 0 0;
+
+    color: #475467;
+
+    font-size: 0.92rem;
+}
+
+.help-sections {
+    display: grid;
+
+    gap: 10px;
+}
+
+.help-section {
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    scroll-margin-top: 96px;
+}
+
+.help-section > summary {
+    padding: 16px 18px;
+
+    color: #101828;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.help-section > summary:focus-visible {
+    outline: 2px solid #0b5fbf;
+    outline-offset: 2px;
+
+    border-radius: 12px;
+}
+
+.help-section > div {
+    padding: 0 18px 16px;
+
+    color: #344054;
+
+    line-height: 1.65;
+}
+
+.help-section > div p {
+    margin: 0 0 10px;
+}
+
+.help-section > div ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.help-section a,
+.help-report a,
+.help-sources a,
+.help-topics a {
+    color: #0b5fbf;
+
+    font-weight: 600;
+}
+
+.help-report {
+    display: grid;
+
+    gap: 8px;
+
+    line-height: 1.6;
+}
+
+.help-sources {
+    margin-top: 18px;
+
+    color: #475467;
+
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.help-topics {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.help-topics a {
+    display: inline-block;
+
+    padding: 6px 12px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+
+    background: #ffffff;
+
+    font-size: 0.85rem;
+
+    text-decoration: none;
+}
+
+.help-callout {
+    padding: 16px 18px;
+
+    border-radius: 12px;
+
+    background: #eef4ff;
+    color: #1d2939;
+
+    line-height: 1.6;
+}
+
+.help-callout a {
+    color: #0b4fa0;
+
+    font-weight: 700;
+}

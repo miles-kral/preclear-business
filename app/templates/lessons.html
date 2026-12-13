@@ -1,0 +1,244 @@
+{% extends "app_base.html" %}
+
+{% block title %}
+Lessons | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Lessons
+{% endblock %}
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="/static/css/lessons.css"
+>
+
+<section class="business-contact-header">
+
+    <div>
+
+        <p class="eyebrow">
+            Learn the warning signs
+        </p>
+
+        <h1 class="page-title">
+            Lessons
+        </h1>
+
+        <p class="page-description">
+            Every warning sign PreClear checks for, in plain language:
+            what it means, how to spot it next time, and what to do.
+            Signs your team has already met in its own checks come first.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="lessons-overview">
+
+    <article class="card lessons-progress">
+
+        <p class="eyebrow">
+            Your team's progress
+        </p>
+
+        <p class="lessons-progress__count">
+            <strong>{{ team_met }}</strong> of {{ warning_total }}
+            warning signs met in your team's checks
+        </p>
+
+        <p class="lessons-progress__mine">
+            {% if my_met %}
+                {{ my_met }} of them in checks you ran yourself.
+            {% else %}
+                None in checks you ran yourself yet.
+            {% endif %}
+        </p>
+
+        <div
+            class="lessons-progress__bar"
+            role="img"
+            aria-label="{{ team_met }} of {{ warning_total }} warning signs met"
+        >
+            <span data-progress="{{ (100 * team_met / warning_total)|round|int if warning_total else 0 }}"></span>
+        </div>
+
+        <p class="lessons-filter">
+            {% if only_met %}
+                Showing only signs met in your team's checks.
+                <a href="/lessons">Show all lessons</a>
+            {% else %}
+                <a href="/lessons?show=met">Show only signs met in our checks</a>
+            {% endif %}
+        </p>
+
+    </article>
+
+
+    <article class="card lessons-latest">
+
+        <p class="eyebrow">
+            Latest lessons from your checks
+        </p>
+
+        {% if latest %}
+            <ul>
+                {% for item in latest %}
+                    <li>
+                        <a href="/analysis/{{ item.entry.latest_id }}">
+                            {{ item.title }}
+                        </a>
+                        <span>
+                            {{ item.entry.latest_at.strftime("%b %d") }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="lessons-latest__empty">
+                When your team's checks find warning signs, they'll be
+                listed here with a link to the check.
+            </p>
+        {% endif %}
+
+    </article>
+
+</section>
+
+
+<nav class="lessons-topics-nav" aria-label="Lesson topics">
+    {% for topic in topics %}
+        {% if not only_met or topic.met_count %}
+            <a href="#topic-{{ topic.slug }}">
+                {{ topic.title }}
+                {% if topic.met_count %}
+                    <span>{{ topic.met_count }}</span>
+                {% endif %}
+            </a>
+        {% endif %}
+    {% endfor %}
+</nav>
+
+
+{% set shown = namespace(count=0) %}
+
+{% for topic in topics %}
+
+    {% if not only_met or topic.met_count %}
+
+        {% set shown.count = shown.count + 1 %}
+
+        <section class="card lessons-topic" id="topic-{{ topic.slug }}">
+
+            <div class="lessons-topic__header">
+                <h2>
+                    {{ topic.title }}
+                </h2>
+                <p>
+                    {{ topic.intro }}
+                </p>
+            </div>
+
+            <div class="lessons-topic__steps">
+                <p class="lesson-card__label">What to do</p>
+                <ul>
+                    {% for step in topic.steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="lesson-list">
+
+                {% for sign in topic.signs %}
+
+                    {% if not only_met or sign.met %}
+
+                        <details
+                            class="lesson-card {% if sign.met %}lesson-card--met{% endif %} {% if sign.info %}lesson-card--info{% endif %}"
+                            id="sign-{{ sign.key }}"
+                        >
+
+                            <summary>
+                                <span class="lesson-card__title">
+                                    {{ sign.title }}
+                                </span>
+
+                                {% if sign.met %}
+                                    <span class="lesson-card__met">
+                                        {% if sign.met.my_count %}
+                                            In {{ sign.met.my_count }} of your checks
+                                            {% if sign.met.team_count > sign.met.my_count %}
+                                                · {{ sign.met.team_count }} team checks
+                                            {% endif %}
+                                        {% else %}
+                                            In {{ sign.met.team_count }} team check{{ "" if sign.met.team_count == 1 else "s" }}
+                                        {% endif %}
+                                    </span>
+                                {% elif sign.info %}
+                                    <span class="lesson-card__topic">Worth knowing</span>
+                                {% endif %}
+                            </summary>
+
+                            <div class="lesson-card__body">
+
+                                <p>{{ sign.about }}</p>
+
+                                <p class="lesson-card__lesson">
+                                    <strong>How to spot it next time:</strong>
+                                    {{ sign.lesson }}
+                                </p>
+
+                                {% if sign.steps %}
+                                    <p class="lesson-card__label">What to do</p>
+                                    <ul>
+                                        {% for step in sign.steps %}
+                                            <li>{{ step }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+
+                                {% if sign.met %}
+                                    <a class="lesson-card__more" href="/analysis/{{ sign.met.latest_id }}">
+                                        See the latest check that found it
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        </details>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+{% endfor %}
+
+
+{% if only_met and shown.count == 0 %}
+    <div class="card lessons-empty">
+        <p>
+            Your team's checks haven't found any warning signs yet.
+            <a href="/lessons">Browse all lessons</a> to learn what to
+            look for.
+        </p>
+    </div>
+{% endif %}
+
+
+<script
+    src="/static/js/lessons.js"
+    defer
+></script>
+
+{% endblock %}

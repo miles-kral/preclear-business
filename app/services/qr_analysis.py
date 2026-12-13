@@ -264,6 +264,7 @@ def _link_item(url: str, check_reputation: bool, trusted=None) -> dict:
             "display": _shorten(url),
             "risk_level": "MEDIUM",
             "reasons": ["The code contains an address PreClear could not read."],
+            "signals": ["qr_unreadable_address"],
         }
 
     link_details = result["details"]
@@ -288,6 +289,7 @@ def _link_item(url: str, check_reputation: bool, trusted=None) -> dict:
             reason for reason in result["reasons"]
             if reason != "No warning signs were found in the address itself."
         ],
+        "signals": list(result.get("signals", [])),
         "summary": summary,
     }
 
@@ -308,6 +310,7 @@ def analyze_payload(
     if lower.startswith("otpauth-migration:"):
         return {
             "kind": "authenticator_export",
+            "signals": ["qr_authenticator_export"],
             "display": "Authenticator export (secret keys removed)",
             "risk_level": "HIGH",
             "summary": "Transfers authenticator accounts to another device.",
@@ -326,6 +329,7 @@ def analyze_payload(
         account = f"{label} ({issuer})" if issuer and issuer not in label else label
         return {
             "kind": "authenticator",
+            "signals": ["qr_authenticator"],
             "display": f"Authenticator setup for {_shorten(account)} (secret key removed)",
             "risk_level": "HIGH",
             "summary": f"Adds {_shorten(account)} to an authenticator app.",
@@ -371,6 +375,10 @@ def analyze_payload(
 
         return {
             "kind": "wifi",
+            "signals": (
+                (["qr_wifi_open"] if open_network else [])
+                + (["qr_wifi_hidden"] if fields.get("H", "").lower() == "true" else [])
+            ),
             "display": f"Wi-Fi network \"{_shorten(name)}\" "
                        f"({'no password' if open_network else security or 'secured'}; password removed)",
             "risk_level": risk,
@@ -395,6 +403,7 @@ def analyze_payload(
             )
         return {
             "kind": "sms",
+            "signals": ["qr_premium_sms"] if risk == "MEDIUM" else [],
             "display": _shorten(text),
             "risk_level": risk,
             "summary": f"Starts a text message to {number}.",
@@ -419,6 +428,7 @@ def analyze_payload(
             if RISK_ORDER[link["risk_level"]] > RISK_ORDER[item["risk_level"]]:
                 item["risk_level"] = link["risk_level"]
             item["reasons"] += [f"Link inside it: {r}" for r in link["reasons"][:2]]
+            item.setdefault("signals", []).extend(link.get("signals", []))
         return item
 
     # Cryptocurrency payment requests.
@@ -428,6 +438,7 @@ def analyze_payload(
         address = text.split(":", 1)[1].split("?")[0] if scheme else text
         return {
             "kind": "crypto",
+            "signals": ["qr_crypto"],
             "display": _shorten(text),
             "risk_level": "MEDIUM",
             "summary": f"Requests a {coin} payment.",
@@ -442,6 +453,7 @@ def analyze_payload(
     if text.startswith("BCD\n") or lower.startswith("upi://pay"):
         return {
             "kind": "payment",
+            "signals": ["qr_payment"],
             "display": _shorten(text),
             "risk_level": "MEDIUM",
             "summary": "Fills in a bank payment.",
@@ -481,6 +493,7 @@ def analyze_payload(
         if RISK_ORDER[link["risk_level"]] > RISK_ORDER[item["risk_level"]]:
             item["risk_level"] = link["risk_level"]
         item["reasons"] += [f"Link inside it: {r}" for r in link["reasons"][:2]]
+        item.setdefault("signals", []).extend(link.get("signals", []))
     return item
 
 
@@ -634,6 +647,16 @@ def combine_with_file_result(
     result["checks"] = list(file_result.get("checks") or []) + [
         _qr_check(qr)
     ]
+
+    # Warning signs from the file itself, then from each code.
+    signals = list(file_result.get("signals") or [])
+    for code in codes:
+        for key in code.get("signals") or []:
+            if key not in signals:
+                signals.append(key)
+    if qr.get("problem") == "encrypted" and "locked_file" not in signals:
+        signals.append("locked_file")
+    result["signals"] = signals
 
     is_pdf = qr.get("source") == "pdf"
 

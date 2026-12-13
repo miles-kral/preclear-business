@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, Request
+import json
+import re
+
+from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import (
     HTMLResponse,
     RedirectResponse,
@@ -8,11 +11,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import (
+    can_manage_organization,
     get_current_membership,
     get_current_organization,
     get_current_user,
 )
 from app.models import (
+    AuditEvent,
     Environment,
     Membership,
     Organization,
@@ -110,6 +115,10 @@ def settings_page(
         request=request,
         name="settings.html",
         context={
+            "can_edit_security_contact": can_manage_organization(current_membership),
+            "security_contact_saved": request.query_params.get("contact") == "saved",
+            "security_contact_bad_email": request.query_params.get("contact") == "bad-email",
+            "lessons_email_saved": request.query_params.get("lessons") == "saved",
             "active_page": "settings",
             "current_user": current_user,
             "current_organization": current_organization,
@@ -341,3 +350,58 @@ def subscription_settings_page(
             ),
         },
     )
+
+
+MAX_SECURITY_CONTACT = 200
+REPORT_EMAIL_PATTERN = re.compile(r"^[^@\s<>\"',;]+@[^@\s<>\"',;]+\.[a-z]{2,}$")
+
+
+@router.post("/settings/security-contact")
+def save_security_contact(
+    request: Request,
+    security_contact: str = Form(""),
+    security_report_email: str = Form(""),
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user),
+    current_organization: Organization | None = Depends(get_current_organization),
+    current_membership: Membership | None = Depends(get_current_membership),
+):
+    """Who staff should tell when they've clicked something suspicious."""
+    if current_user is None or current_organization is None or current_membership is None:
+        return RedirectResponse(url="/login", status_code=303)
+
+    if not can_manage_organization(current_membership):
+        return RedirectResponse(url="/settings", status_code=303)
+
+    value = " ".join(security_contact.split())[:MAX_SECURITY_CONTACT] or None
+
+    report_email = security_report_email.strip().lower() or None
+    if report_email and (len(report_email) > 255 or not REPORT_EMAIL_PATTERN.match(report_email)):
+        return RedirectResponse(url="/settings?contact=bad-email#security-contact", status_code=303)
+
+    # Loaded through this request's own session, so the change is saved.
+    organization = db.get(Organization, current_organization.id)
+    organization.security_contact = value
+    organization.security_report_email = report_email
+
+    db.add(
+        AuditEvent(
+            organization_id=current_organization.id,
+            user_id=current_user.id,
+            event_type="security_contact_updated",
+            description=(
+                f"{current_user.name} "
+                + (
+                    "updated the security contact."
+                    if value or report_email
+                    else "cleared the security contact."
+                )
+            ),
+            metadata_json=json.dumps(
+                {"security_contact": value, "security_report_email": report_email}
+            ),
+        )
+    )
+    db.commit()
+
+    return RedirectResponse(url="/settings?contact=saved#security-contact", status_code=303)

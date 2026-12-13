@@ -119,6 +119,9 @@ Evidence Record
         {{ analysis.explanation }}
     </p>
 
+    {% set report_return = "evidence" %}
+{% include "_clicked_callout.html" %}
+
 
     <section class="business-result-section">
 
@@ -157,6 +160,8 @@ Evidence Record
         </ul>
 
     </section>
+
+    {% include "_lessons.html" %}
 
 
     {% if not is_email and not is_qr and not is_text %}

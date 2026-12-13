@@ -29,6 +29,9 @@ from app.plans import get_plan_config, has_subscription_access
 
 router = APIRouter()
 
+# Resending invitations, across the whole organization, per day.
+MAX_INVITATION_RESENDS_PER_DAY = 10
+
 templates = Jinja2Templates(
     directory="app/templates",
 )
@@ -431,6 +434,33 @@ def resend_team_invitation(
             url="/team",
             status_code=303,
         )
+    # A cap on resends, so an account can't be used to send someone the
+    # same invitation email over and over.
+    recent_resends = (
+        db.query(AuditEvent)
+        .filter(
+            AuditEvent.organization_id == current_organization.id,
+            AuditEvent.event_type == "team_invitation_resent",
+            AuditEvent.created_at
+            >= datetime.now(timezone.utc) - timedelta(days=1),
+        )
+        .count()
+    )
+
+    if recent_resends >= MAX_INVITATION_RESENDS_PER_DAY:
+        set_team_message(
+            request,
+            (
+                "Invitations have been resent several times today. "
+                "Please try again tomorrow."
+            ),
+            "error",
+        )
+        return RedirectResponse(
+            url="/team",
+            status_code=303,
+        )
+
 
     invite_url = (
         f"{APP_BASE_URL}/invite/"

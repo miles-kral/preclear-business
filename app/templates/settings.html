@@ -10,6 +10,10 @@ Settings
 
 {% block content %}
 
+<link rel="stylesheet" href="/static/css/setup.css">
+
+<link rel="stylesheet" href="/static/css/lessons.css">
+
 
 <section class="business-settings-header">
 
@@ -214,6 +218,133 @@ Settings
             >
                 Manage Trusted Domains
             </a>
+
+        </article>
+
+
+        {% if can_edit_security_contact %}
+        <article class="card business-settings-panel" id="lessons-email">
+
+            <div class="business-settings-panel__header">
+                <div>
+                    <p class="eyebrow">Training</p>
+                    <h2>Weekly Warning Sign Email</h2>
+                </div>
+            </div>
+
+            <p class="page-description">
+                Each Monday, everyone on your team gets one short lesson on a scam
+                warning sign, often one your own checks found that week. Each person
+                can also turn it off for themselves in My Account.
+            </p>
+
+            {% if lessons_email_saved %}
+                <p class="security-contact-saved" role="status">Saved.</p>
+            {% endif %}
+
+            <form class="email-preferences-form" method="post" action="/settings/lessons-email">
+                <label class="email-preference">
+                    <input type="checkbox" name="lessons_email_enabled" value="1"
+                        {% if current_organization.lessons_email_enabled %}checked{% endif %}>
+                    <span><strong>Send the weekly email to our team</strong></span>
+                </label>
+                <button class="button button--primary" type="submit">Save</button>
+            </form>
+
+        </article>
+        {% endif %}
+
+
+        <article class="card business-settings-panel" id="security-contact">
+
+            <div class="business-settings-panel__header">
+
+                <div>
+
+                    <p class="eyebrow">
+                        If someone clicks
+                    </p>
+
+                    <h2>
+                        Security Contact
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <p class="page-description">
+                Who should staff tell when they've opened, clicked or
+                replied to something suspicious? PreClear shows this on
+                warning results and the "Already clicked it?" page.
+            </p>
+
+            {% if security_contact_bad_email %}
+                <p class="security-contact-error" role="alert">
+                    That report email doesn't look right. Please check it and save again.
+                </p>
+            {% endif %}
+
+            {% if security_contact_saved %}
+                <p class="security-contact-saved" role="status">
+                    Saved.
+                </p>
+            {% endif %}
+
+            {% if can_edit_security_contact %}
+
+                <form
+                    class="security-contact-form security-contact-form--stacked"
+                    method="post"
+                    action="/settings/security-contact"
+                >
+                    <label for="security-contact-input">
+                        Who to tell
+                    </label>
+                    <input
+                        id="security-contact-input"
+                        type="text"
+                        name="security_contact"
+                        maxlength="200"
+                        value="{{ current_organization.security_contact or '' }}"
+                        placeholder="IT help desk, 555-0100"
+                    >
+
+                    <label for="security-report-email-input">
+                        Security report email
+                    </label>
+                    <input
+                        id="security-report-email-input"
+                        type="email"
+                        name="security_report_email"
+                        maxlength="255"
+                        value="{{ current_organization.security_report_email or '' }}"
+                        placeholder="security@yourcompany.com"
+                        aria-describedby="security-report-email-hint"
+                    >
+                    <p id="security-report-email-hint" class="security-contact-hint">
+                        Where the "Report to IT" button on warning results
+                        sends reports, with the evidence record attached.
+                        If blank, reports go to your owners and admins.
+                    </p>
+
+                    <button class="button button--primary" type="submit">
+                        Save Contact
+                    </button>
+                </form>
+
+            {% else %}
+
+                <p class="security-contact-value">
+                    {{ current_organization.security_contact or "Not set yet. An owner or admin can add one." }}
+                </p>
+                {% if current_organization.security_report_email %}
+                    <p class="security-contact-value">
+                        Reports go to {{ current_organization.security_report_email }}.
+                    </p>
+                {% endif %}
+
+            {% endif %}
 
         </article>
 

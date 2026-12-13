@@ -1539,6 +1539,10 @@
 }
 
 
+.business-form-field input[type="text"],
+.business-form-field input[type="email"],
+.business-form-field input[type="tel"],
+.business-form-field input[type="number"],
 .business-form-field select {
     width: 100%;
 
@@ -1567,6 +1571,8 @@
 }
 
 
+.business-form-field input:focus,
+.business-form-field textarea:focus,
 .business-form-field select:focus {
     outline: none;
 
@@ -7758,6 +7764,13 @@ a.business-governance-stat:hover {
 }
 
 .business-contact-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border, #d0d5dd);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--color-text, #172033);
+    font: inherit;
     min-height: 140px;
 
     resize: vertical;

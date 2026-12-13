@@ -84,6 +84,50 @@ Dashboard
 </section>
 
 
+{% if setup %}
+<link rel="stylesheet" href="/static/css/setup.css">
+
+<section class="card setup-checklist" aria-labelledby="setup-title">
+
+    <div class="setup-checklist__header">
+        <div>
+            <p class="eyebrow">Get set up</p>
+            <h2 id="setup-title">Finish setting up PreClear</h2>
+            <p>{{ setup.done }} of {{ setup.total }} done. Each step makes results more useful for your team.</p>
+        </div>
+        <form method="post" action="/dashboard/setup/hide">
+            <button class="button button--outline" type="submit">Hide</button>
+        </form>
+    </div>
+
+    <div class="setup-checklist__bar" role="progressbar" aria-label="Setup progress"
+        aria-valuemin="0" aria-valuemax="{{ setup.total }}" aria-valuenow="{{ setup.done }}">
+        <span class="setup-checklist__fill setup-checklist__fill--{{ setup.done }}-of-{{ setup.total }}"></span>
+    </div>
+
+    <ol class="setup-checklist__steps">
+        {% for step in setup.steps %}
+            <li class="setup-step{% if step.done %} setup-step--done{% endif %}">
+                <span class="setup-step__mark" aria-hidden="true">{% if step.done %}&#10003;{% else %}{{ loop.index }}{% endif %}</span>
+                <div class="setup-step__text">
+                    <strong>{{ step.title }}</strong>
+                    {% if step.done %}
+                        <span class="setup-step__status">Done</span>
+                    {% else %}
+                        <span>{{ step.detail }}</span>
+                    {% endif %}
+                </div>
+                {% if not step.done %}
+                    <a class="button button--primary" href="{{ step.href }}">{{ step.action }}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+
+</section>
+{% endif %}
+
+
 <section class="business-dashboard-status-grid">
 
     <article class="card business-dashboard-status business-dashboard-status--protection business-dashboard-status--{{ protection_status.key }}">

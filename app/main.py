@@ -20,6 +20,10 @@ from app.routes import (
     admin_evaluations,
     trusted_domains,
     feedback,
+    lessons,
+    trial,
+    report_it,
+    email_preferences,
 )
 
 from app import config
@@ -169,4 +173,20 @@ app.include_router(
 
 app.include_router(
     feedback.router,
+)
+
+app.include_router(
+    lessons.router,
+)
+
+app.include_router(
+    trial.router,
+)
+
+app.include_router(
+    report_it.router,
+)
+
+app.include_router(
+    email_preferences.router,
 )

@@ -1,3 +1,5 @@
+import json
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -9,10 +11,12 @@ from app.dependencies import (
     get_current_membership,
     get_current_organization,
     get_current_user,
+    can_manage_organization,
     is_platform_admin,
 )
 from app.models import Analysis, AuditEvent, Environment, Membership, Organization, User
 from app.plans import get_plan_config
+from app.services import setup_checklist
 
 
 router = APIRouter()
@@ -691,6 +695,11 @@ def dashboard_page(
             "platform_admin": is_platform_admin(
                 current_user
             ),
+            "setup": (
+                setup_checklist.checklist(db, current_organization)
+                if can_manage_organization(current_membership)
+                else None
+            ),
             "total_decisions": total_decisions,
             "looks_safe_count": looks_safe_count,
             "use_caution_count": use_caution_count,
@@ -733,3 +742,27 @@ def dashboard_page(
             "environment_usage_pct": environment_usage_pct,
         },
     )
+
+@router.post("/dashboard/setup/hide")
+def hide_setup_checklist(
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user),
+    current_organization: Organization | None = Depends(get_current_organization),
+    current_membership: Membership | None = Depends(get_current_membership),
+):
+    if current_user is None or current_organization is None or current_membership is None:
+        return RedirectResponse(url="/login", status_code=303)
+
+    if can_manage_organization(current_membership):
+        db.add(
+            AuditEvent(
+                organization_id=current_organization.id,
+                user_id=current_user.id,
+                event_type=setup_checklist.HIDDEN_EVENT,
+                description=f"{current_user.name} hid the setup checklist.",
+                metadata_json=json.dumps({}),
+            )
+        )
+        db.commit()
+
+    return RedirectResponse(url="/dashboard", status_code=303)

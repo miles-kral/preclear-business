@@ -124,14 +124,23 @@ class _Assessment:
     def __init__(self) -> None:
         self.risk_level = "LOW"
         self.reasons: list[str] = []
+        # Warning-sign keys (see app/signals.py), in the order found.
+        self.signals: list[str] = []
 
-    def flag(self, risk_level: str, reason: str) -> None:
+    def add_signals(self, *keys) -> None:
+        for key in keys:
+            if key and key not in self.signals:
+                self.signals.append(key)
+
+    def flag(self, risk_level: str, reason: str, key: str | None = None) -> None:
         if RISK_ORDER[risk_level] > RISK_ORDER[self.risk_level]:
             self.risk_level = risk_level
         self.reasons.append(reason)
+        self.add_signals(key)
 
-    def note(self, reason: str) -> None:
+    def note(self, reason: str, key: str | None = None) -> None:
         self.reasons.append(reason)
+        self.add_signals(key)
 
     @property
     def decision(self) -> str:
@@ -254,6 +263,7 @@ def _check_extension(
         assessment.flag(
             "HIGH",
             "This file type can execute code or make system changes.",
+            key="program_file",
         )
 
     elif extension in DISK_IMAGE_EXTENSIONS:
@@ -261,6 +271,7 @@ def _check_extension(
             "MEDIUM",
             "Disk image files can hide programs inside them and are "
             "sometimes used to get past email security filters.",
+            key="disk_image",
         )
 
     elif extension in MACRO_EXTENSIONS:
@@ -268,6 +279,7 @@ def _check_extension(
             "MEDIUM",
             "This Office file type can contain macros. Do not enable "
             "macros or editing unless the sender is verified.",
+            key="macro_office",
         )
 
     elif extension in ONENOTE_EXTENSIONS:
@@ -275,6 +287,7 @@ def _check_extension(
             "MEDIUM",
             "OneNote files can contain embedded attachments that run "
             "when clicked.",
+            key="onenote_file",
         )
 
     elif extension in WEB_CONTENT_EXTENSIONS:
@@ -283,6 +296,7 @@ def _check_extension(
             "Web page files open in a browser and are commonly used "
             "for fake sign-in pages. Do not enter a password into a "
             "page opened from an attachment.",
+            key="web_page_file",
         )
 
     elif extension in CAUTION_EXTENSIONS:
@@ -290,12 +304,14 @@ def _check_extension(
             "MEDIUM",
             "Compressed or installable files deserve additional "
             "verification.",
+            key="archive_file",
         )
 
     if not extension:
         assessment.flag(
             "MEDIUM",
             "The file does not have a recognizable extension.",
+            key="no_extension",
         )
 
     if extension == ".msg":
@@ -321,6 +337,7 @@ def _check_filename_tricks(
             "The file name contained hidden characters that can make "
             "it appear to end in a different extension. PreClear "
             f"removed them; the real extension is {extension or 'missing'}.",
+            key="hidden_name_characters",
         )
 
     suffixes = [
@@ -338,6 +355,7 @@ def _check_filename_tricks(
             f"The name looks like a {suffixes[-2]} file, but it "
             f"actually ends in {extension}. Double extensions are a "
             "common way to disguise programs.",
+            key="double_extension",
         )
 
     if re.search(r"\s{5,}\.[^.]+$", filename):
@@ -345,6 +363,7 @@ def _check_filename_tricks(
             "MEDIUM",
             "The file name has a long run of spaces before its "
             "extension, which can push the real extension out of view.",
+            key="name_spaces",
         )
 
 
@@ -362,6 +381,7 @@ def _check_signature(
                 f"{EXECUTABLE_SIGNATURES[signature]}, but its name "
                 f"ends in {shown}. Programs disguised as other file "
                 "types are a common attack.",
+                key="disguised_program",
             )
         return
 
@@ -370,6 +390,7 @@ def _check_signature(
             "HIGH",
             "The file's contents are a Windows shortcut, which can "
             "run commands when opened.",
+            key="disguised_shortcut",
         )
         return
 
@@ -377,6 +398,7 @@ def _check_signature(
         assessment.flag(
             "MEDIUM",
             "The file's contents are a script that can run commands.",
+            key="script_contents",
         )
         return
 
@@ -389,6 +411,7 @@ def _check_signature(
             "The file's contents are web page code, which does not "
             "match its name. Web page files are commonly used for "
             "fake sign-in pages.",
+            key="web_page_disguised",
         )
         return
 
@@ -397,6 +420,7 @@ def _check_signature(
             "MEDIUM",
             "The file's contents are a disk image, which does not "
             "match its name.",
+            key="disguised_disk_image",
         )
         return
 
@@ -412,6 +436,7 @@ def _check_signature(
             "encrypted, which prevents its contents from being "
             "inspected. Confirm the password with the sender by "
             "another channel, not from the same message.",
+            key="locked_file",
         )
         return
 
@@ -419,6 +444,7 @@ def _check_signature(
         "MEDIUM",
         f"The file's contents do not match its {extension} extension. "
         "A mismatched file may have been renamed to hide what it is.",
+        key="contents_mismatch",
     )
 
 
@@ -438,6 +464,7 @@ def _check_virustotal(
             "VirusTotal threat intelligence reported "
             f"{vt_malicious} malicious detection"
             + ("." if vt_malicious == 1 else "s."),
+            key="file_reported_malicious",
         )
 
     elif vt_suspicious > 0:
@@ -446,6 +473,7 @@ def _check_virustotal(
             "VirusTotal threat intelligence reported "
             f"{vt_suspicious} suspicious detection"
             + ("." if vt_suspicious == 1 else "s."),
+            key="file_reported_suspicious",
         )
 
     else:
@@ -495,6 +523,7 @@ def analyze_file(
         assessment.flag(
             "MEDIUM",
             "The file is unusually large and deserves additional review.",
+            key="large_file",
         )
 
     _check_virustotal(assessment, vt_result)
@@ -556,4 +585,5 @@ def analyze_file(
         "decision": decision,
         "explanation": explanation,
         "reasons": assessment.reasons,
+        "signals": assessment.signals,
     }

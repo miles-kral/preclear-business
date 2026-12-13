@@ -28,6 +28,8 @@ from app.models import (
 from datetime import datetime, timedelta, timezone
 import secrets
 
+from app.routes.trial import TRIAL_LENGTHS, open_trial_requests
+
 from sqlalchemy import select
 
 import re
@@ -217,6 +219,12 @@ def evaluations_admin_page(
             "evaluations": evaluations,
             "created_evaluation": created_evaluation,
             "summary": summary,
+            "trial_requests": open_trial_requests(db),
+            "trial_lengths": TRIAL_LENGTHS,
+            "trial_email_status": request.session.pop(
+                "trial_email_status",
+                None,
+            ),
         },
     )
 

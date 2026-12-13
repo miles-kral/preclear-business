@@ -10,6 +10,8 @@ My Account
 
 {% block content %}
 
+<link rel="stylesheet" href="/static/css/setup.css">
+
 <section class="business-settings-header">
 
     <div>
@@ -253,6 +255,53 @@ My Account
 
                 </div>
 
+            </form>
+
+        </article>
+
+        <article class="card business-settings-panel" id="email-preferences">
+
+            <div class="business-settings-panel__header">
+                <div>
+                    <p class="eyebrow">Email</p>
+                    <h2>Email Preferences</h2>
+                </div>
+            </div>
+
+            <form class="email-preferences-form" method="post" action="/account/email-preferences">
+
+                <label class="email-preference">
+                    <input type="checkbox" name="lessons_email" value="1"
+                        {% if current_membership.lessons_email %}checked{% endif %}
+                        {% if not current_organization.lessons_email_enabled %}disabled{% endif %}>
+                    <span>
+                        <strong>Weekly warning sign</strong>
+                        One short lesson each Monday on a scam warning sign, often
+                        one your team's checks found that week.
+                        {% if not current_organization.lessons_email_enabled %}
+                            <em>Your admins have turned this email off for the team.</em>
+                        {% endif %}
+                    </span>
+                </label>
+
+                {% if current_membership.role in ["owner", "admin"] %}
+                    <label class="email-preference">
+                        <input type="checkbox" name="summary_email" value="1"
+                            {% if current_membership.summary_email %}checked{% endif %}>
+                        <span>
+                            <strong>Monthly summary</strong>
+                            On the 1st of each month: checks run, what PreClear stopped,
+                            and payment fraud warnings for {{ current_organization.name }}.
+                        </span>
+                    </label>
+                {% endif %}
+
+                <p class="email-preferences-note">
+                    Account emails, such as password resets and team invitations,
+                    always go out.
+                </p>
+
+                <button class="button button--primary" type="submit">Save Preferences</button>
             </form>
 
         </article>

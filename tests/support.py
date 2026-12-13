@@ -154,15 +154,15 @@ def account():
 def signed_in_client() -> TestClient:
     info = account()
     db = info["db"]
-    main.app.dependency_overrides[dependencies.get_current_user] = (
-        lambda: db.get(models.User, info["user_id"])
-    )
-    main.app.dependency_overrides[dependencies.get_current_organization] = (
-        lambda: db.get(models.Organization, info["org_id"])
-    )
-    main.app.dependency_overrides[dependencies.get_current_membership] = (
-        lambda: db.get(models.Membership, info["membership_id"])
-    )
+    # populate_existing re-reads the row on every request, as production does.
+    # Without it, a copy still held in memory could show a page old data,
+    # depending on when Python frees memory (which differs between machines).
+    def fresh(model, key):
+        return lambda: db.get(model, info[key], populate_existing=True)
+
+    main.app.dependency_overrides[dependencies.get_current_user] = fresh(models.User, "user_id")
+    main.app.dependency_overrides[dependencies.get_current_organization] = fresh(models.Organization, "org_id")
+    main.app.dependency_overrides[dependencies.get_current_membership] = fresh(models.Membership, "membership_id")
     return TestClient(main.app, follow_redirects=False)
 
 

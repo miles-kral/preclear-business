@@ -1,0 +1,87 @@
+{# What each warning sign on this result means, how to spot it next time,
+   and what to do. Read from app/signals.py through lessons_for(). #}
+<link rel="stylesheet" href="/static/css/lessons.css">
+{% set lessons = lessons_for(details) %}
+{% set warnings = lessons | rejectattr("info") | list %}
+{% set worth_knowing = lessons | selectattr("info") | list %}
+
+{% if lessons %}
+
+    <section class="business-result-section lessons-section" id="lessons">
+
+        <div class="business-result-section__header">
+            <h3>
+                {% if warnings %}
+                    What These Warning Signs Mean
+                {% else %}
+                    Worth Knowing
+                {% endif %}
+            </h3>
+            <p>
+                {% if warnings %}
+                    {{ warnings|length }} warning sign{{ "" if warnings|length == 1 else "s" }}
+                    found. Each one is a lesson for next time.
+                {% else %}
+                    No warning signs, but something here is worth knowing.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="lesson-list">
+
+            {% for item in warnings %}
+                <details class="lesson-card" {% if loop.first %}open{% endif %}>
+
+                    <summary>
+                        <span class="lesson-card__title">{{ item.title }}</span>
+                        <span class="lesson-card__topic">{{ item.topic_title }}</span>
+                    </summary>
+
+                    <div class="lesson-card__body">
+                        <p>{{ item.about }}</p>
+
+                        <p class="lesson-card__lesson">
+                            <strong>How to spot it next time:</strong>
+                            {{ item.lesson }}
+                        </p>
+
+                        <p class="lesson-card__label">What to do</p>
+                        <ul>
+                            {% for step in item.steps %}
+                                <li>{{ step }}</li>
+                            {% endfor %}
+                        </ul>
+
+                        <a class="lesson-card__more" href="/lessons#topic-{{ item.topic }}">
+                            More lessons: {{ item.topic_title }}
+                        </a>
+                    </div>
+
+                </details>
+            {% endfor %}
+
+            {% if warnings and worth_knowing %}
+                <p class="lesson-list__subhead">Worth knowing</p>
+            {% endif %}
+
+            {% for item in worth_knowing %}
+                <details class="lesson-card lesson-card--info">
+                    <summary>
+                        <span class="lesson-card__title">{{ item.title }}</span>
+                        <span class="lesson-card__topic">{{ item.topic_title }}</span>
+                    </summary>
+                    <div class="lesson-card__body">
+                        <p>{{ item.about }}</p>
+                        <p class="lesson-card__lesson">{{ item.lesson }}</p>
+                        <a class="lesson-card__more" href="/lessons#topic-{{ item.topic }}">
+                            More lessons: {{ item.topic_title }}
+                        </a>
+                    </div>
+                </details>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+{% endif %}

@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block title %}
+Help | PreClear Business
+{% endblock %}
+
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/help.css">
+
+<section class="public-page">
+
+    <div class="public-page__container">
+
+
+        <header class="public-page__hero">
+
+            <span class="public-page__eyebrow">
+                HELP
+            </span>
+
+            <h1>
+                Answers for your whole team.
+            </h1>
+
+            <p class="public-page__lead">
+                How to read a result, how to check emails, links, texts
+                and QR codes, what PreClear keeps, and how admins set
+                things up.
+            </p>
+
+        </header>
+
+
+        <section class="public-page__section">
+
+            <p class="help-callout">
+                <strong>Already clicked something?</strong>
+                <a href="/help/clicked">See what to do right now.</a>
+            </p>
+
+            <ul class="help-topics" aria-label="Help topics">
+                <li><a href="#results">Reading a result</a></li>
+                <li><a href="#emails">Checking emails</a></li>
+                <li><a href="#links-texts-qr">Links, texts and QR codes</a></li>
+                <li><a href="#privacy">Privacy</a></li>
+                <li><a href="#plans">Plans and analyses</a></li>
+                <li><a href="#admins">For admins</a></li>
+                <li><a href="#account">Your account</a></li>
+            </ul>
+
+        </section>
+
+
+        <section class="public-page__section" id="results">
+
+            <h2>Reading a result</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="decisions">
+                    <summary>What does each decision mean?</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Looks Safe:</strong> PreClear found no warning signs. It's decision support, not a guarantee, so still ask: was I expecting this, and is it asking me to act?</li>
+                            <li><strong>Use Caution:</strong> something deserves checking before you open, click, pay or reply. Confirm with the sender another way first.</li>
+                            <li><strong>Do Not Open, Do Not Visit, Do Not Trust or Do Not Scan:</strong> strong signs of a scam or malware, named for what you were about to do with a file, link, email or text, or QR code. Don't go ahead, and tell IT if it arrived at work.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="warning-signs">
+                    <summary>What are the warning signs and lessons?</summary>
+                    <div>
+                        <p>
+                            Each result explains every warning sign it
+                            found: what it means, how to spot it next
+                            time, and what to do. The
+                            <a href="/lessons">Lessons</a> page (for
+                            signed-in users) lists every sign PreClear
+                            checks for, with the ones your team has
+                            already met first.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="partial-check">
+                    <summary>What does "Partial check" mean?</summary>
+                    <div>
+                        <p>
+                            Every result lists what was checked. "Partial
+                            check" means one or more checks were limited
+                            or unavailable: for example, a reputation
+                            lookup service couldn't be reached, or an
+                            email was saved without the details needed
+                            to confirm its sender. The decision is based
+                            on everything that could be checked, and the
+                            list shows exactly what was missed.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="wrong-result">
+                    <summary>I think a result is wrong. What should I do?</summary>
+                    <div>
+                        <p>
+                            Use <strong>Feedback</strong> in the app's
+                            menu and include the record number shown on
+                            the result (such as PC-123). Every report is
+                            read by the PreClear team.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="emails">
+
+            <h2>Checking emails</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="outlook">
+                    <summary>How do I check an email in Outlook?</summary>
+                    <div>
+                        <p>
+                            Open the email in Outlook on the web or the
+                            new Outlook, choose More actions (...), then
+                            View, then View message source. Copy
+                            everything it shows and paste it into
+                            <strong>Paste an Email's Original</strong> on
+                            the Analyze page.
+                        </p>
+                        <p>
+                            Outlook can also download an email as a file,
+                            but that file leaves out the details PreClear
+                            needs to confirm who really sent it, so
+                            pasting the source gives a fuller check.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="other-email">
+                    <summary>How do I check an email in Gmail, Apple Mail or another service?</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Gmail:</strong> open the email, choose More (&#8942;), then Download message, and upload the file.</li>
+                            <li><strong>Apple Mail:</strong> drag the email to your desktop, then upload that file.</li>
+                            <li><strong>Yahoo, AOL and most others:</strong> open the email and choose View raw message, Show original or View source, then paste everything into Paste an Email's Original.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="forwarding">
+                    <summary>Can I forward the email to myself and check that?</summary>
+                    <div>
+                        <p>
+                            Not reliably. Forwarding replaces the details
+                            that show who really sent the original, so
+                            PreClear can't confirm the sender. Save or
+                            copy the original instead.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="msg-files">
+                    <summary>What about Outlook .msg files?</summary>
+                    <div>
+                        <p>
+                            PreClear doesn't read .msg files. Open the
+                            email in Outlook on the web or the new
+                            Outlook and paste its message source instead.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="links-texts-qr">
+
+            <h2>Links, texts and QR codes</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="copy-link">
+                    <summary>How do I copy a link without opening it?</summary>
+                    <div>
+                        <p>
+                            On a computer, right-click the link and choose
+                            Copy link. On a phone, press and hold the link
+                            and choose Copy. Then paste it into Check a
+                            Link. PreClear checks the address without ever
+                            visiting it.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="texts">
+                    <summary>How do I check a text, Teams or Slack message?</summary>
+                    <div>
+                        <p>
+                            Press and hold the message, choose Copy, and
+                            paste it into Check a Text Message. PreClear
+                            checks the wording for common scams and every
+                            link in it. The message itself isn't stored.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="qr">
+                    <summary>How do I check a QR code?</summary>
+                    <div>
+                        <p>
+                            On a phone, open the Analyze page and tap
+                            <strong>Tap Here to Take a Photo of the QR
+                            Code</strong>. Your camera opens, but your
+                            phone won't open the code's link. On a
+                            computer, upload a screenshot, photo or PDF
+                            that contains the code.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="privacy">
+
+            <h2>Privacy</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="what-is-kept">
+                    <summary>What does PreClear keep?</summary>
+                    <div>
+                        <p>
+                            PreClear keeps the evidence behind each
+                            decision, not the content itself. File
+                            contents, email body text and text messages
+                            are read during the check but not stored.
+                            Wi-Fi passwords and authenticator keys found
+                            in QR codes are removed. Details are in the
+                            <a href="/privacy">Privacy Policy</a>.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="links-visited">
+                    <summary>Does PreClear visit the links I check?</summary>
+                    <div>
+                        <p>
+                            Never. PreClear examines the address itself,
+                            so nothing on the other end knows it was
+                            checked. Reputation lookups send only a file's
+                            fingerprint or a link's domain, never the
+                            file, the full link or your message.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="plans">
+
+            <h2>Plans and analyses</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="what-counts">
+                    <summary>What counts as one analysis?</summary>
+                    <div>
+                        <p>
+                            Every check counts as one analysis: a file, a
+                            link, an email, a text message or a QR code.
+                            An email's attachments and links are included
+                            in that email's single analysis.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="allowances">
+                    <summary>How many analyses and people does each plan include?</summary>
+                    <div>
+                        <ul>
+                            {% for plan in plans %}
+                                <li>
+                                    <strong>{{ plan.name }}:</strong>
+                                    {{ "{:,}".format(plan.analysis_limit) }} analyses a month,
+                                    up to {{ plan.team_member_limit }} team members,
+                                    {{ plan.environment_limit }} environments, and
+                                    {{ plan.evidence_retention_months }} months of evidence retention.
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <p>
+                            The monthly allowance is a soft limit: you'll
+                            see a warning as you approach it, but a check
+                            you need is never blocked. Need more?
+                            <a href="/contact">Contact sales</a>.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="admins">
+
+            <h2>For admins</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="roles">
+                    <summary>What can each role do?</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Owner and Admin:</strong> run checks, manage the team, environments, trusted domains, the security contact and the subscription.</li>
+                            <li><strong>Analyst:</strong> run checks and review results.</li>
+                            <li><strong>Viewer:</strong> view results, the Decision Ledger and reports, without running checks.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="add-staff">
+                    <summary>How do I add staff?</summary>
+                    <div>
+                        <p>
+                            Go to <strong>Team</strong>, enter their email
+                            address and choose a role. They'll get an
+                            invitation that's valid for 7 days.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="setup">
+                    <summary>What should I set up first?</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Trusted Domains</strong> (Settings): add your own domain and the vendors you pay, so PreClear can catch lookalikes of them.</li>
+                            <li><strong>Security Contact</strong> (Settings): who staff should tell if they click something. It appears on warning results and on the "Already clicked it?" page. Add a security report email so the <strong>Report to IT</strong> button on warning results sends the result and its evidence record there. If it's blank, reports go to your owners and admins.</li>
+                            <li><strong>Environments:</strong> the parts of your business that receive outside content, such as Accounting or HR, for clearer reports.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="help-section" id="reports">
+                    <summary>Where are reports and records?</summary>
+                    <div>
+                        <p>
+                            The <strong>Decision Ledger</strong> lists
+                            every check, with filters by type, decision,
+                            risk and review status. Each check has an
+                            Evidence Record you can export as a PDF.
+                            <strong>Reports</strong> and the
+                            <strong>Activity Log</strong> have their own
+                            PDF exports.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="subscription">
+                    <summary>How do I change or cancel our plan?</summary>
+                    <div>
+                        <p>
+                            Owners and admins can use
+                            <strong>Settings</strong>, then
+                            <strong>Manage Subscription</strong>, which
+                            opens the secure Stripe billing portal for
+                            plan changes, payment methods, invoices and
+                            cancellation.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+        <section class="public-page__section" id="account">
+
+            <h2>Your account</h2>
+
+            <div class="help-sections">
+
+                <details class="help-section" id="password">
+                    <summary>I forgot my password.</summary>
+                    <div>
+                        <p>
+                            Choose <strong>Forgot your password?</strong> on the
+                            <a href="/login">sign-in page</a>. The reset
+                            link lasts one hour and works once.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="emails-from-preclear">
+                    <summary>What emails will I get from PreClear?</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Weekly warning sign</strong> (Mondays): one short lesson on a scam warning sign, often one your team's checks found that week.</li>
+                            <li><strong>Monthly summary</strong> (the 1st, owners and admins only): checks run, what PreClear stopped, and payment fraud warnings.</li>
+                            <li><strong>Account emails</strong>, such as password resets and invitations, which always go out.</li>
+                        </ul>
+                        <p>
+                            Every weekly and monthly email has a link to stop it, or
+                            choose in <a href="/account#email-preferences">My Account</a>.
+                            Owners and admins can turn the weekly email off for the
+                            whole team in Settings.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="help-section" id="contact-us">
+                    <summary>How do I reach PreClear?</summary>
+                    <div>
+                        <p>
+                            Signed in, use <strong>Support</strong> for
+                            account and billing questions, or
+                            <strong>Feedback</strong> for ideas and bug
+                            reports. Otherwise, use the
+                            <a href="/contact">contact page</a>.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+        </section>
+
+
+    </div>
+
+</section>
+
+<script src="/static/js/help.js" defer></script>
+
+{% endblock %}

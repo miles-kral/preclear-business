@@ -1,0 +1,111 @@
+{# Shown on Use Caution and "do not" results: what to do if the person
+   already opened, clicked, scanned or replied. #}
+<link rel="stylesheet" href="/static/css/lessons.css">
+{% if analysis.decision != "LOOKS_SAFE" %}
+
+    {% set kind = analysis.analysis_type or "file" %}
+    {% set contact = current_organization.security_contact
+        if current_organization and current_organization.security_contact
+        else None %}
+
+    <aside class="clicked-callout" aria-labelledby="clicked-callout-title">
+
+        <h3 id="clicked-callout-title">
+            {% if kind == "file" %}
+                Already opened it?
+            {% elif kind == "qr" %}
+                Already scanned it?
+            {% elif kind in ["email", "text"] %}
+                Already clicked, replied or paid?
+            {% else %}
+                Already clicked it?
+            {% endif %}
+        </h3>
+
+        <p>
+            {% if contact %}
+                Tell <strong>{{ contact }}</strong> right away, even if
+                nothing seems wrong.
+            {% else %}
+                Tell your IT or security team right away, even if
+                nothing seems wrong.
+            {% endif %}
+            Don't delete the message: it helps them see what happened.
+        </p>
+
+        <div class="clicked-callout__actions">
+            <a
+                class="button button--outline"
+                href="/help/clicked#{{ clicked_section(kind) }}"
+            >
+                What to do now
+            </a>
+        </div>
+
+        {% if it_report is defined and it_report %}
+            {% set status = it_report.status %}
+            <div class="report-it" id="report-it">
+
+                {% if status == "sent" %}
+                    <p class="report-it__note report-it__note--done" role="status">
+                        Sent to {{ it_report.to_label }}, with the evidence record attached.
+                        Thank you for reporting it.
+                    </p>
+                {% elif it_report.reported_at %}
+                    <p class="report-it__note report-it__note--done">
+                        You reported this to IT on
+                        {{ it_report.reported_at.strftime("%B") }} {{ it_report.reported_at.day }}.
+                    </p>
+                {% elif status == "limit" %}
+                    <p class="report-it__note report-it__note--problem" role="alert">
+                        Your organization has sent a lot of reports today, so this one
+                        wasn't sent. Please contact {{ contact or "your IT or security team" }} directly.
+                    </p>
+                {% elif status == "failed" %}
+                    <p class="report-it__note report-it__note--problem" role="alert">
+                        The report could not be sent. Please try again, or contact
+                        {{ contact or "your IT or security team" }} directly.
+                    </p>
+                {% endif %}
+
+                {% if not it_report.reported_at and status != "sent" %}
+                    {% if it_report.has_recipients %}
+                        <details class="report-it__details" {% if status == "failed" %}open{% endif %}>
+                            <summary class="button button--primary">Report to IT</summary>
+
+                            <form method="post" action="/analysis/{{ analysis.id }}/report" class="report-it__form">
+                                <input type="hidden" name="return_to" value="{{ report_return|default('result') }}">
+
+                                <label for="report-it-action">What have you done so far?</label>
+                                <select id="report-it-action" name="action">
+                                    {% for value, label in it_report.actions.items() %}
+                                        <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+
+                                <label for="report-it-note">Anything else IT should know? (optional)</label>
+                                <textarea id="report-it-note" name="note" rows="3" maxlength="500"
+                                    placeholder="For example: it came from a vendor we use, or I entered my Microsoft password."></textarea>
+
+                                <p class="report-it__to">
+                                    Sends this result and its evidence record to
+                                    <strong>{{ it_report.to_label }}</strong>.
+                                </p>
+
+                                <button class="button button--primary" type="submit">Send Report</button>
+                            </form>
+                        </details>
+                    {% else %}
+                        <p class="report-it__note">
+                            No one is set up to receive reports yet. An owner or admin
+                            can add a security report email in Settings.
+                        </p>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    </aside>
+
+{% endif %}

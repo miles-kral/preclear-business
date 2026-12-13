@@ -10,6 +10,8 @@ Prospect Evaluations
 
 {% block content %}
 
+<link rel="stylesheet" href="/static/css/trial.css">
+
 <div class="evaluation-admin">
 
 
@@ -112,6 +114,70 @@ Prospect Evaluations
             </span>
 
         </article>
+
+    </section>
+
+
+    <!-- =====================================================
+         TRIAL REQUESTS FROM THE PUBLIC SITE
+    ====================================================== -->
+
+    <section class="evaluation-panel" id="trial-requests">
+
+        <div class="evaluation-panel__header">
+            <div>
+                <p class="eyebrow">From the website</p>
+                <h2>Trial Requests</h2>
+                <p>
+                    Requests from the "Request a trial" page. Creating a
+                    trial makes the evaluation below, and can email the
+                    link to them for you.
+                </p>
+            </div>
+        </div>
+
+        {% if trial_requests %}
+            <ul class="trial-request-list">
+                {% for item in trial_requests %}
+                    <li class="trial-request">
+                        <div class="trial-request__who">
+                            <strong>{{ item.company_name }}</strong>
+                            <span>{{ item.name }} &middot; {{ item.email }}</span>
+                            <span class="trial-request__meta">
+                                {% if item.team_size %}Team of {{ item.team_size }} &middot; {% endif %}
+                                Requested {{ item.created_at.strftime("%b") }} {{ item.created_at.day }}, {{ item.created_at.year }}
+                            </span>
+                            {% if item.message %}
+                                <p class="trial-request__message">{{ item.message }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="trial-request__actions">
+                            <form method="post" action="/admin/trial-requests/{{ item.id }}/create" class="trial-request__create">
+                                <label class="evaluation-field">
+                                    <span>Trial length</span>
+                                    <select name="access_days">
+                                        {% for days in trial_lengths %}
+                                            <option value="{{ days }}" {% if days == 7 %}selected{% endif %}>{{ days }} days</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label class="trial-request__email">
+                                    <input type="checkbox" name="send_email" value="1" checked>
+                                    Email the link to them
+                                </label>
+                                <button class="button button--primary" type="submit">Create Trial</button>
+                            </form>
+                            <form method="post" action="/admin/trial-requests/{{ item.id }}/dismiss">
+                                <button class="button button--outline" type="submit">Dismiss</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="trial-request-empty">No new trial requests.</p>
+        {% endif %}
 
     </section>
 
@@ -273,10 +339,22 @@ Prospect Evaluations
                         Evaluation Created
                     </h2>
 
-                    <p>
-                        Copy the secure link below and send it
-                        directly to the prospect.
-                    </p>
+                    {% if trial_email_status == "sent" %}
+                        <p>
+                            We emailed this link to the prospect. You can
+                            also copy it below.
+                        </p>
+                    {% elif trial_email_status == "failed" %}
+                        <p class="trial-email-failed">
+                            The email could not be sent. Copy the link
+                            below and send it to the prospect yourself.
+                        </p>
+                    {% else %}
+                        <p>
+                            Copy the secure link below and send it
+                            directly to the prospect.
+                        </p>
+                    {% endif %}
 
                 </div>
 

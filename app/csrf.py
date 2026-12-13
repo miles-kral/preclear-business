@@ -23,6 +23,9 @@ SAFE_METHODS = {
 
 CSRF_EXEMPT_PATHS = {
     "/billing/webhook",
+    # Mail apps' one-click unsubscribe posts from the mail provider. A signed
+    # token authorizes it, and it can only turn an email off.
+    "/email/unsubscribe",
 }
 
 

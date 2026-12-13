@@ -1,3 +1,5 @@
+from app import lessons as lesson_helpers
+from app.services import security_report
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
@@ -39,6 +41,9 @@ router = APIRouter()
 templates = Jinja2Templates(
     directory="app/templates",
 )
+
+# Lessons and "Already clicked it?" helpers for result pages.
+lesson_helpers.register(templates)
 
 def format_ledger_time(
     value: datetime,
@@ -386,6 +391,9 @@ def evidence_record(
             "current_organization": current_organization,
             "current_membership": current_membership,
             "analysis": analysis,
+            "it_report": security_report.page_context(
+                db, request, current_organization, analysis, current_user
+            ),
             "reasons": reasons,
             "details": details,
             "reviewed_by_user": reviewed_by_user,
@@ -705,3 +713,4 @@ def resolve_evidence_record(
         url=f"/ledger/{analysis.id}",
         status_code=303,
     )
+

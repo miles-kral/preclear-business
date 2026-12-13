@@ -1,0 +1,135 @@
+/* Trial request page */
+
+.trial-includes,
+.trial-steps {
+    margin: 14px 0 18px;
+    padding-left: 20px;
+    color: var(--text-muted, #475467);
+    line-height: 1.65;
+}
+
+.trial-includes li,
+.trial-steps li {
+    margin-bottom: 6px;
+}
+
+.trial-form-error {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #f3b8b3;
+    border-radius: 12px;
+    background: #fef3f2;
+    color: #912018;
+    font-weight: 600;
+}
+
+/* Home and pricing band */
+
+.trial-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    max-width: 1080px;
+    margin: 32px auto 0;
+    padding: 24px 28px;
+    border: 1px solid #c7d7fe;
+    border-radius: 16px;
+    background: #f5f8ff;
+}
+
+.trial-band h3 {
+    margin: 0 0 4px;
+    color: #101828;
+    font-size: 1.15rem;
+}
+
+.trial-band p {
+    margin: 0;
+    color: #475467;
+}
+
+.business-hero-note a {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+/* Platform admin: trial requests */
+
+.trial-request-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trial-request {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 18px 20px;
+    border: 1px solid #e4e7ec;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.trial-request__who {
+    display: grid;
+    flex: 1 1 280px;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.trial-request__who span {
+    color: #475467;
+}
+
+.trial-request__meta {
+    font-size: 0.9rem;
+}
+
+.trial-request__message {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f9fafb;
+    color: #344054;
+    white-space: pre-line;
+}
+
+.trial-request__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.trial-request__create {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.trial-request__email {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #344054;
+    font-weight: 600;
+}
+
+.trial-request-empty {
+    margin: 0;
+    color: #556070;
+}
+
+.trial-email-failed {
+    color: #912018;
+    font-weight: 600;
+}

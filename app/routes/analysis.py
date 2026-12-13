@@ -1,6 +1,8 @@
 import json
 from datetime import datetime, timedelta, timezone
 
+from app import lessons as lesson_helpers
+from app.services import security_report, setup_checklist
 from fastapi import (
     APIRouter,
     Depends,
@@ -64,6 +66,9 @@ router = APIRouter()
 templates = Jinja2Templates(
     directory="app/templates",
 )
+
+# Lessons and "Already clicked it?" helpers for result pages.
+lesson_helpers.register(templates)
 
 
 # Must match the <option> values in analyze.html (the file form and the
@@ -335,6 +340,12 @@ def analyze_page(
         )
     )
 
+    sample = (
+        {"text_message": setup_checklist.SAMPLE_TEXT, "text_sample": True}
+        if request.query_params.get("sample") == "text"
+        else None
+    )
+
     return _render_analyze_page(
         request,
         db,
@@ -342,6 +353,7 @@ def analyze_page(
         current_organization,
         current_membership,
         analysis_usage_status,
+        extra=sample,
     )
 
 
@@ -483,6 +495,11 @@ def _record_analysis(
 
     if result.get("checks") and "checks" not in details:
         details["checks"] = result["checks"]
+
+    # Warning-sign keys, for the lessons shown with this result and the
+    # lesson library's "met in your checks" progress.
+    if result.get("signals"):
+        details["warning_signs"] = list(result["signals"])
 
     details_json = json.dumps(details) if details else None
 
@@ -1149,6 +1166,9 @@ def analysis_result_page(
             "current_organization": current_organization,
             "current_membership": current_membership,
             "analysis": analysis,
+            "it_report": security_report.page_context(
+                db, request, current_organization, analysis, current_user
+            ),
             "reasons": reasons,
             "details": details,
         },

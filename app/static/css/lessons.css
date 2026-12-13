@@ -1,0 +1,576 @@
+/* Lessons: the library page, lesson cards on results, and the
+   "Already clicked it?" callout. Muted text uses #556070 or darker so it
+   meets WCAG AA contrast on white. */
+
+.lesson-list {
+    display: grid;
+
+    gap: 10px;
+}
+
+.lesson-card {
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+
+    background: #ffffff;
+}
+
+.lesson-card > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 6px 12px;
+
+    padding: 14px 16px;
+
+    cursor: pointer;
+
+    list-style: none;
+}
+
+.lesson-card > summary::-webkit-details-marker {
+    display: none;
+}
+
+.lesson-card > summary::before {
+    content: "+";
+
+    flex-shrink: 0;
+
+    width: 20px;
+
+    color: #0b5fbf;
+
+    font-weight: 700;
+}
+
+.lesson-card[open] > summary::before {
+    content: "\2212";
+}
+
+.lesson-card > summary:focus-visible {
+    outline: 2px solid #0b5fbf;
+    outline-offset: 2px;
+
+    border-radius: 12px;
+}
+
+.lesson-card__title {
+    flex: 1 1 200px;
+
+    color: #101828;
+
+    font-weight: 700;
+}
+
+.lesson-card__topic,
+.lesson-card__met {
+    padding: 3px 10px;
+
+    border-radius: 999px;
+
+    background: #f2f4f7;
+    color: #475467;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.lesson-card__met {
+    background: #eef4ff;
+    color: #0b4fa0;
+}
+
+.lesson-card--met {
+    border-color: #84adff;
+}
+
+.lesson-card--info .lesson-card__title {
+    font-weight: 600;
+}
+
+.lesson-card__body {
+    display: grid;
+
+    gap: 8px;
+
+    padding: 0 16px 16px 48px;
+
+    color: #344054;
+
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.lesson-card__body p,
+.lesson-card__body ul {
+    margin: 0;
+}
+
+.lesson-card__body ul {
+    padding-left: 18px;
+}
+
+.lesson-card__lesson {
+    padding: 10px 12px;
+
+    border-radius: 8px;
+
+    background: #f5f8fb;
+}
+
+.lesson-card__label {
+    color: #101828;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.lesson-card__more {
+    color: #0b5fbf;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.lesson-list__subhead {
+    margin: 8px 0 0;
+
+    color: #556070;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    .lesson-card__body {
+        padding-left: 16px;
+    }
+}
+
+
+/* "Already clicked it?" */
+
+.clicked-callout {
+    display: grid;
+
+    gap: 8px;
+
+    margin: 0 0 24px;
+    padding: 16px 18px;
+
+    border: 1px solid #fec84b;
+    border-left: 4px solid #dc6803;
+    border-radius: 12px;
+
+    background: #fffaeb;
+    color: #344054;
+}
+
+.clicked-callout h3 {
+    margin: 0;
+
+    color: #101828;
+
+    font-size: 1rem;
+}
+
+.clicked-callout p {
+    margin: 0;
+
+    line-height: 1.55;
+}
+
+.clicked-callout .button {
+    justify-self: start;
+}
+
+
+/* Library page */
+
+.lessons-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+
+    gap: 20px;
+
+    margin-bottom: 20px;
+}
+
+.lessons-progress,
+.lessons-latest {
+    display: grid;
+    align-content: start;
+
+    gap: 10px;
+
+    padding: 22px;
+}
+
+.lessons-progress p,
+.lessons-latest p {
+    margin: 0;
+}
+
+.lessons-progress__count {
+    color: #101828;
+
+    font-size: 1.05rem;
+}
+
+.lessons-progress__count strong {
+    font-size: 1.6rem;
+}
+
+.lessons-progress__mine,
+.lessons-latest__empty {
+    color: #556070;
+
+    font-size: 0.9rem;
+}
+
+.lessons-progress__bar {
+    height: 10px;
+
+    border-radius: 999px;
+
+    background: #eaecf0;
+
+    overflow: hidden;
+}
+
+.lessons-progress__bar span {
+    display: block;
+
+    width: 0;
+    height: 100%;
+
+    background: #0b5fbf;
+}
+
+.lessons-filter {
+    font-size: 0.85rem;
+}
+
+.lessons-filter a,
+.lessons-latest a,
+.lessons-empty a {
+    color: #0b5fbf;
+
+    font-weight: 700;
+}
+
+.lessons-latest ul {
+    display: grid;
+
+    gap: 8px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.lessons-latest li {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    font-size: 0.9rem;
+}
+
+.lessons-latest li span {
+    flex-shrink: 0;
+
+    color: #556070;
+}
+
+.lessons-topics-nav {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin-bottom: 20px;
+}
+
+.lessons-topics-nav a {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+
+    background: #ffffff;
+    color: #344054;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+
+    text-decoration: none;
+}
+
+.lessons-topics-nav a:hover {
+    border-color: #0b5fbf;
+
+    color: #0b5fbf;
+}
+
+.lessons-topics-nav a span {
+    padding: 0 7px;
+
+    border-radius: 999px;
+
+    background: #0b5fbf;
+    color: #ffffff;
+
+    font-size: 0.72rem;
+}
+
+.lessons-topic {
+    display: grid;
+
+    gap: 16px;
+
+    margin-bottom: 20px;
+    padding: 22px;
+
+    scroll-margin-top: 20px;
+}
+
+.lessons-topic__header h2 {
+    margin: 0 0 6px;
+
+    font-size: 1.2rem;
+}
+
+.lessons-topic__header p {
+    margin: 0;
+
+    color: #475467;
+
+    line-height: 1.6;
+}
+
+.lessons-topic__steps {
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    background: #f5f8fb;
+
+    font-size: 0.88rem;
+}
+
+.lessons-topic__steps p {
+    margin: 0 0 6px;
+}
+
+.lessons-topic__steps ul {
+    margin: 0;
+    padding-left: 18px;
+
+    color: #344054;
+
+    line-height: 1.6;
+}
+
+.lessons-empty {
+    padding: 24px;
+
+    color: #475467;
+}
+
+@media (max-width: 860px) {
+    .lessons-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Security contact card in Settings */
+
+.security-contact-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+
+    gap: 8px 12px;
+    margin-top: 16px;
+}
+
+.security-contact-form label {
+    grid-column: 1 / -1;
+
+    color: #101828;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.security-contact-form input {
+    min-height: 42px;
+
+    padding: 0 12px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+
+    font: inherit;
+}
+
+.security-contact-form input:focus-visible {
+    outline: 2px solid #0b5fbf;
+    outline-offset: 1px;
+}
+
+.security-contact-saved {
+    margin: 0;
+
+    color: #067647;
+
+    font-weight: 700;
+}
+
+.security-contact-value {
+    margin: 0;
+
+    color: #344054;
+}
+
+@media (max-width: 560px) {
+    .security-contact-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Security contact: two fields, one button */
+
+.security-contact-form--stacked {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    max-width: 560px;
+}
+
+.security-contact-form--stacked label:not(:first-child) {
+    margin-top: 8px;
+}
+
+.security-contact-form--stacked button {
+    justify-self: start;
+    margin-top: 6px;
+}
+
+.security-contact-hint {
+    margin: 0;
+    color: #556070;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.security-contact-error {
+    margin: 0 0 12px;
+    color: #912018;
+    font-weight: 600;
+}
+
+/* Report to IT */
+
+.clicked-callout__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.report-it {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(181, 71, 8, 0.2);
+}
+
+.report-it__details > summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
+}
+
+.report-it__details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.report-it__details[open] > summary {
+    margin-bottom: 14px;
+}
+
+.report-it__form {
+    display: grid;
+    gap: 8px;
+    max-width: 560px;
+}
+
+.report-it__form label {
+    margin-top: 4px;
+    color: #101828;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.report-it__form select,
+.report-it__form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #101828;
+    font: inherit;
+}
+
+.report-it__form select {
+    min-height: 44px;
+}
+
+.report-it__form select:focus-visible,
+.report-it__form textarea:focus-visible {
+    outline: 2px solid #0b5fbf;
+    outline-offset: 1px;
+}
+
+.report-it__form button {
+    justify-self: start;
+}
+
+.report-it__to {
+    margin: 4px 0;
+    color: #475467;
+    font-size: 0.92rem;
+}
+
+.report-it__note {
+    margin: 0 0 12px;
+    color: #475467;
+}
+
+.report-it__note--done {
+    color: #067647;
+    font-weight: 600;
+}
+
+.report-it__note--problem {
+    color: #912018;
+    font-weight: 600;
+}
+
+.report-it__details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
