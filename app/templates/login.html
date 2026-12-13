@@ -27,6 +27,13 @@ Log In | PreClear Business
         </div>
 
 
+        {% if signed_out_idle %}
+            <div class="alert alert--info" role="status">
+                You were signed out after {{ idle_minutes }} minutes without
+                activity, to keep your account safe. Please log in again.
+            </div>
+        {% endif %}
+
         {% if error %}
             <div class="alert alert--danger">
                 {{ error }}

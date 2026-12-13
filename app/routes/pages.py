@@ -13,6 +13,7 @@ from app.dependencies import (
 from app.models import Membership, Organization, User
 from app.plans import PLAN_CONFIG, get_plan_config
 from app import config as app_config
+from app.signals import SIGNALS, TOPICS
 from app.services.inbound_email import MAX_PER_PERSON_PER_DAY as MAX_FORWARDS_PER_DAY
 from app.config import APP_BASE_URL
 
@@ -59,6 +60,9 @@ def home_page(
                 "and keeps clear, auditable evidence behind every decision."
             ),
             "canonical_url": f"{APP_BASE_URL}/",
+            # Counted from the lesson library, so the page stays accurate.
+            "warning_total": sum(1 for sign in SIGNALS.values() if not sign.info),
+            "topic_total": len(TOPICS),
         },
     )
 
@@ -296,6 +300,7 @@ def help_page(
             "plans": [PLAN_CONFIG[key] for key in ("small_business", "enterprise")],
             "inbound_address": app_config.INBOUND_EMAIL_ADDRESS,
             "forward_limit": MAX_FORWARDS_PER_DAY,
+            "idle_minutes": app_config.SESSION_IDLE_MINUTES,
         },
     )
 

@@ -163,3 +163,11 @@ RESEND_RECEIVING_API_KEY = os.getenv(
     "RESEND_RECEIVING_API_KEY",
     "",
 ).strip()
+
+# Signed-in people are signed out after this many minutes without activity.
+# Between 5 and 480 (8 hours, the longest a sign-in lasts anyway).
+try:
+    SESSION_IDLE_MINUTES = int(os.getenv("SESSION_IDLE_MINUTES", "30"))
+except ValueError:
+    SESSION_IDLE_MINUTES = 30
+SESSION_IDLE_MINUTES = min(max(SESSION_IDLE_MINUTES, 5), 480)

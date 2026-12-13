@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.idle_timeout import IdleTimeoutMiddleware
 from app.routes import (
     pages,
     dashboard,
@@ -26,6 +27,7 @@ from app.routes import (
     email_preferences,
     inbound,
     quizzes,
+    session_status,
 )
 
 from app import config
@@ -85,6 +87,12 @@ app.add_middleware(
 
 app.add_middleware(
     SecurityHeadersMiddleware,
+)
+
+# Runs just inside the session middleware, so it can read and clear the
+# sign-in before any other middleware or page sees it.
+app.add_middleware(
+    IdleTimeoutMiddleware,
 )
 
 app.add_middleware(
@@ -199,4 +207,8 @@ app.include_router(
 
 app.include_router(
     quizzes.router,
+)
+
+app.include_router(
+    session_status.router,
 )

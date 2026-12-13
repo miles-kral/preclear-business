@@ -82,3 +82,37 @@
     }
 
 }
+
+/* Sign-out warning (app/static/js/idle.js) */
+.idle-warning {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1000;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    max-width: 380px;
+    padding: 18px 20px;
+    border: 1px solid #fec84b;
+    border-left: 4px solid #dc6803;
+    border-radius: 12px;
+    background: #fffaeb;
+    box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+    color: #344054;
+}
+
+.idle-warning p {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    .idle-warning {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        max-width: none;
+    }
+}

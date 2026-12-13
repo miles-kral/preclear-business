@@ -762,10 +762,13 @@ def reset_password(
 def login_page(
     request: Request,
 ) -> HTMLResponse:
+    signed_out_idle = bool(request.session.pop("signed_out_idle", None))
     return templates.TemplateResponse(
         request=request,
         name="login.html",
         context={
+            "signed_out_idle": signed_out_idle,
+            "idle_minutes": config.SESSION_IDLE_MINUTES,
             "error": None,
             "robots_content": "noindex, nofollow",
         },

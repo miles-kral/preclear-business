@@ -139,6 +139,13 @@ class HelpPages(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertIn(f'id="{lesson_helpers.clicked_section(kind)}"', page)
 
+    def test_the_home_page_training_section_counts_from_the_library(self):
+        page = support.signed_out_client().get("/").text
+        warning_total = sum(1 for s in SIGNALS.values() if not s.info)
+        self.assertIn('id="training"', page)
+        self.assertIn(f"{warning_total} warning signs in {len(TOPICS)} topics", page)
+        self.assertIn('href="/#training"', page)
+
     def test_signed_in_people_stay_in_the_app(self):
         for path in ["/help", "/help/clicked"]:
             with self.subTest(path=path):
