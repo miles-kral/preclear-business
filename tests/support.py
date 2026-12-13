@@ -172,7 +172,10 @@ def signed_out_client() -> TestClient:
 
 
 def organization():
+    """The test organization, freshly read. Unsaved changes made through the
+    test session are flushed first, so reading never silently drops them."""
     info = account()
+    info["db"].flush()
     info["db"].expire_all()
     return info["db"].get(models.Organization, info["org_id"])
 

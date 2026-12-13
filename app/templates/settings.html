@@ -222,6 +222,51 @@ Settings
         </article>
 
 
+        {% if inbound_address %}
+        <article class="card business-settings-panel" id="forwarding">
+
+            <div class="business-settings-panel__header">
+                <div>
+                    <p class="eyebrow">Check by email</p>
+                    <h2>Forward Emails to Check</h2>
+                </div>
+            </div>
+
+            <p class="page-description">
+                Anyone on your team can forward a suspicious email to
+                <strong class="forwarding-address">{{ inbound_address.split("@")[0] }}@<wbr>{{ inbound_address.split("@")[-1] }}</strong>
+                and get the result back by email in about a minute. It's
+                recorded in the Decision Ledger like any other check.
+            </p>
+            <p class="page-description">
+                For the full check, including who really sent it, use
+                <strong>Forward as attachment</strong>. A normal forward still
+                checks the wording, links and attachments.
+            </p>
+
+            {% if can_edit_security_contact %}
+                {% if forwarding_saved %}
+                    <p class="security-contact-saved" role="status">Saved.</p>
+                {% endif %}
+                <form class="security-contact-form security-contact-form--stacked" method="post" action="/settings/forwarding">
+                    <label for="forward-environment">File forwarded checks under</label>
+                    <select id="forward-environment" name="forward_environment_id" class="forwarding-select">
+                        <option value="">The first environment, alphabetically</option>
+                        {% for environment in forward_environments %}
+                            <option value="{{ environment.id }}"
+                                {% if environment.id == current_organization.forward_environment_id %}selected{% endif %}>
+                                {{ environment.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="button button--primary" type="submit">Save</button>
+                </form>
+            {% endif %}
+
+        </article>
+        {% endif %}
+
+
         {% if can_edit_security_contact %}
         <article class="card business-settings-panel" id="lessons-email">
 

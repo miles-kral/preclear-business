@@ -12,6 +12,8 @@ from app.dependencies import (
 )
 from app.models import Membership, Organization, User
 from app.plans import PLAN_CONFIG, get_plan_config
+from app import config as app_config
+from app.services.inbound_email import MAX_PER_PERSON_PER_DAY as MAX_FORWARDS_PER_DAY
 from app.config import APP_BASE_URL
 
 
@@ -292,6 +294,8 @@ def help_page(
             "canonical_url": f"{APP_BASE_URL}/help",
             # Read from the plan settings, so the page can't drift from them.
             "plans": [PLAN_CONFIG[key] for key in ("small_business", "enterprise")],
+            "inbound_address": app_config.INBOUND_EMAIL_ADDRESS,
+            "forward_limit": MAX_FORWARDS_PER_DAY,
         },
     )
 

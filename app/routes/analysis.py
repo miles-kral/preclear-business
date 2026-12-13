@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 
+from app import config as app_config
 from app import lessons as lesson_helpers
 from app.services import security_report, setup_checklist
 from fastapi import (
@@ -404,6 +405,7 @@ def _render_analyze_page(
         "text_error": None,
         "text_message": "",
         "max_text_chars": MAX_TEXT_CHARS,
+        "inbound_address": app_config.INBOUND_EMAIL_ADDRESS,
         "max_upload_bytes": MAX_UPLOAD_BYTES,
         "max_upload_mb": MAX_UPLOAD_MB,
     }

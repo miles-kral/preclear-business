@@ -140,3 +140,18 @@ TURNSTILE_ALLOWED_HOSTNAMES = {
     ).split(",")
     if hostname.strip()
 }
+
+
+# Forwarding address: staff forward a suspicious email here to have it
+# checked (app.services.inbound_email). Leave blank to turn the feature off.
+INBOUND_EMAIL_ADDRESS = os.getenv(
+    "INBOUND_EMAIL_ADDRESS",
+    "",
+).strip().lower()
+
+# Signing secret of the Resend webhook that delivers forwarded emails
+# (starts with whsec_). Requests without a valid signature are refused.
+RESEND_WEBHOOK_SECRET = os.getenv(
+    "RESEND_WEBHOOK_SECRET",
+    "",
+).strip()

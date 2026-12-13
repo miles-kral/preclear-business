@@ -25,6 +25,7 @@ from app.models import (
 )
 from app.plans import get_plan_config
 
+from app import config as app_config
 from app.config import (
     STRIPE_ENTERPRISE_ANNUAL_PRICE_ID,
     STRIPE_ENTERPRISE_MONTHLY_PRICE_ID,
@@ -119,6 +120,17 @@ def settings_page(
             "security_contact_saved": request.query_params.get("contact") == "saved",
             "security_contact_bad_email": request.query_params.get("contact") == "bad-email",
             "lessons_email_saved": request.query_params.get("lessons") == "saved",
+            "inbound_address": app_config.INBOUND_EMAIL_ADDRESS,
+            "forwarding_saved": request.query_params.get("forwarding") == "saved",
+            "forward_environments": (
+                db.query(Environment)
+                .filter(
+                    Environment.organization_id == current_organization.id,
+                    Environment.is_active.is_(True),
+                )
+                .order_by(Environment.name)
+                .all()
+            ),
             "active_page": "settings",
             "current_user": current_user,
             "current_organization": current_organization,
@@ -405,3 +417,31 @@ def save_security_contact(
     db.commit()
 
     return RedirectResponse(url="/settings?contact=saved#security-contact", status_code=303)
+
+
+@router.post("/settings/forwarding")
+def save_forwarding_environment(
+    forward_environment_id: str = Form(""),
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user),
+    current_organization: Organization | None = Depends(get_current_organization),
+    current_membership: Membership | None = Depends(get_current_membership),
+):
+    """Which environment checks of forwarded emails are filed under."""
+    if current_user is None or current_organization is None or current_membership is None:
+        return RedirectResponse(url="/login", status_code=303)
+    if not can_manage_organization(current_membership):
+        return RedirectResponse(url="/settings", status_code=303)
+
+    chosen = None
+    if forward_environment_id.isdigit():
+        environment = db.get(Environment, int(forward_environment_id))
+        # Only one of this organization's own active environments.
+        if environment and environment.organization_id == current_organization.id and environment.is_active:
+            chosen = environment.id
+
+    organization = db.get(Organization, current_organization.id)
+    organization.forward_environment_id = chosen
+    db.commit()
+
+    return RedirectResponse(url="/settings?forwarding=saved#forwarding", status_code=303)

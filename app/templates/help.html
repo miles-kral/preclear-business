@@ -159,6 +159,25 @@ Help
                     </div>
                 </details>
 
+                {% if inbound_address %}
+                <details class="help-section" id="forward-to-check">
+                    <summary>Can I just forward a suspicious email to PreClear?</summary>
+                    <div>
+                        <p>
+                            Yes. Forward it to <strong>{{ inbound_address.split("@")[0] }}@<wbr>{{ inbound_address.split("@")[-1] }}</strong>
+                            from the email address you use for PreClear. The result
+                            comes back by email in about a minute and is saved in the
+                            Decision Ledger, like any other check.
+                        </p>
+                        <ul>
+                            <li><strong>Best:</strong> choose <strong>Forward as attachment</strong>, found in the message's More (&hellip;) menu in Outlook and Gmail, and under Message in Apple Mail. PreClear then also checks who really sent it.</li>
+                            <li><strong>A normal forward</strong> still checks the wording, every link and the attachments, but not the original sender.</li>
+                            <li>Up to {{ forward_limit }} forwards per person each day. Each check counts as one analysis.</li>
+                        </ul>
+                    </div>
+                </details>
+                {% endif %}
+
                 <details class="help-section" id="forwarding">
                     <summary>Can I forward the email to myself and check that?</summary>
                     <div>

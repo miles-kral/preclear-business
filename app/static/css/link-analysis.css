@@ -378,3 +378,11 @@
 .business-no-environment p {
     margin: 0;
 }
+
+/* Analyze page: the forwarding address */
+.business-forward-tip {
+    margin-top: 8px;
+    color: #475467;
+    font-size: 0.92rem;
+    overflow-wrap: break-word;
+}

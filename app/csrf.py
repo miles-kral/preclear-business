@@ -26,6 +26,8 @@ CSRF_EXEMPT_PATHS = {
     # Mail apps' one-click unsubscribe posts from the mail provider. A signed
     # token authorizes it, and it can only turn an email off.
     "/email/unsubscribe",
+    # Resend's webhook for the forwarding address; its signature is checked.
+    "/inbound/resend",
 }
 
 

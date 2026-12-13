@@ -24,6 +24,7 @@ from app.routes import (
     trial,
     report_it,
     email_preferences,
+    inbound,
 )
 
 from app import config
@@ -189,4 +190,8 @@ app.include_router(
 
 app.include_router(
     email_preferences.router,
+)
+
+app.include_router(
+    inbound.router,
 )

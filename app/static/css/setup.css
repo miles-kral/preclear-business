@@ -164,3 +164,18 @@
     color: #556070;
     font-style: italic;
 }
+
+/* Settings: forwarding address */
+.forwarding-address {
+    color: #101828;
+    overflow-wrap: break-word;
+}
+
+.forwarding-select {
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #ffffff;
+    font: inherit;
+}

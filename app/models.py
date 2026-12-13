@@ -112,6 +112,14 @@ class Organization(Base):
         server_default=true(),
     )
 
+    # Where checks of forwarded emails are filed. A plain number, not a
+    # foreign key: a second link between the two tables would make every
+    # join between them ambiguous. Code checks it's one of the org's own.
+    forward_environment_id: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
     slug: Mapped[str] = mapped_column(
         String(120),
         unique=True,
@@ -1151,4 +1159,21 @@ class ScheduledEmailLog(Base):
     detail: Mapped[str | None] = mapped_column(String(80), nullable=True)
     sent_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+
+class InboundEmail(Base):
+    """Every email that arrives at the forwarding address, and what became of it."""
+
+    __tablename__ = "inbound_emails"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider_id: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="received")
+    reason: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    organization_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id"), nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    checks: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
     )

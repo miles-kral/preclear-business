@@ -272,6 +272,12 @@ Analyze
                         code. PreClear recognizes what you
                         uploaded and runs the right checks.
                     </p>
+                    {% if inbound_address %}
+                        <p class="business-forward-tip">
+                            Or forward a suspicious email as an attachment to
+                            <strong>{{ inbound_address.split("@")[0] }}@<wbr>{{ inbound_address.split("@")[-1] }}</strong> and get the result by email.
+                        </p>
+                    {% endif %}
                 </div>
 
             </div>
