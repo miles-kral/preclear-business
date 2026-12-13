@@ -115,9 +115,12 @@ Dashboard
                         <span class="setup-step__status">Done</span>
                     {% else %}
                         <span>{{ step.detail }}</span>
+                        {% if step.waiting %}
+                            <span class="setup-step__waiting">{{ step.waiting }}</span>
+                        {% endif %}
                     {% endif %}
                 </div>
-                {% if not step.done %}
+                {% if not step.done and not step.waiting %}
                     <a class="button button--primary" href="{{ step.href }}">{{ step.action }}</a>
                 {% endif %}
             </li>

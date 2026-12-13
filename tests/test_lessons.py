@@ -139,6 +139,16 @@ class HelpPages(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertIn(f'id="{lesson_helpers.clicked_section(kind)}"', page)
 
+    def test_signed_in_people_stay_in_the_app(self):
+        for path in ["/help", "/help/clicked"]:
+            with self.subTest(path=path):
+                signed_in = support.signed_in_client().get(path).text
+                self.assertIn("business-sidebar", signed_in)
+                self.assertNotIn('class="business-header__login"', signed_in)
+                public = support.signed_out_client().get(path).text
+                self.assertNotIn("business-sidebar", public)
+                self.assertIn('class="business-header__login"', public)
+
     def test_help_pages_are_public_and_listed(self):
         client = support.signed_out_client()
         sitemap = client.get("/sitemap.xml").text

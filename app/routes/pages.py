@@ -5,13 +5,31 @@ from fastapi.responses import (
     Response,
 )
 from fastapi.templating import Jinja2Templates
-from app.dependencies import get_current_organization
-from app.models import Organization
+from app.dependencies import (
+    get_current_membership,
+    get_current_organization,
+    get_current_user,
+)
+from app.models import Membership, Organization, User
 from app.plans import PLAN_CONFIG, get_plan_config
 from app.config import APP_BASE_URL
 
 
 router = APIRouter()
+
+
+def _app_layout(user, organization, membership) -> dict:
+    """Signed-in people see help pages inside the app, with the sidebar,
+    instead of the public site, whose header only offers Log In."""
+    if user is None or organization is None or membership is None:
+        return {}
+    return {
+        "layout": "app_base.html",
+        "current_user": user,
+        "current_organization": organization,
+        "current_membership": membership,
+    }
+
 
 templates = Jinja2Templates(
     directory="app/templates",
@@ -255,11 +273,15 @@ def robots():
 )
 def help_page(
     request: Request,
+    current_user: User | None = Depends(get_current_user),
+    current_organization: Organization | None = Depends(get_current_organization),
+    current_membership: Membership | None = Depends(get_current_membership),
 ):
     return templates.TemplateResponse(
         request=request,
         name="help.html",
         context={
+            **_app_layout(current_user, current_organization, current_membership),
             "active_page": "help",
             "page_title": "Help | PreClear Business",
             "meta_description": (
@@ -280,12 +302,15 @@ def help_page(
 )
 def help_clicked_page(
     request: Request,
+    current_user: User | None = Depends(get_current_user),
     current_organization: Organization | None = Depends(get_current_organization),
+    current_membership: Membership | None = Depends(get_current_membership),
 ):
     return templates.TemplateResponse(
         request=request,
         name="help_clicked.html",
         context={
+            **_app_layout(current_user, current_organization, current_membership),
             "active_page": "help",
             "page_title": "Already Clicked It? | PreClear Business",
             "meta_description": (

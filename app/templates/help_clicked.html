@@ -1,7 +1,11 @@
-{% extends "base.html" %}
+{% extends layout|default("base.html") %}
 
 {% block title %}
 Already Clicked It? | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Already Clicked It?
 {% endblock %}
 
 

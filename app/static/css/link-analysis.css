@@ -355,3 +355,26 @@
     color: #1e3a8a;
     font-weight: 600;
 }
+
+/* Analyze page: no environment yet */
+.business-no-environment {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin: 0 0 24px;
+    padding: 18px 20px;
+    border: 1px solid #fec84b;
+    border-left: 4px solid #dc6803;
+    border-radius: 12px;
+    background: #fffaeb;
+    color: #344054;
+}
+
+.business-no-environment strong {
+    color: #101828;
+    font-size: 1.05rem;
+}
+
+.business-no-environment p {
+    margin: 0;
+}

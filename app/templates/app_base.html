@@ -451,7 +451,12 @@
                     Support
                 </a>
                 <a
-                    class="business-sidebar__link"
+                    class="
+                        business-sidebar__link
+                        {% if active_page == 'help' %}
+                            business-sidebar__link--active
+                        {% endif %}
+                    "
                     href="/help"
                 >
                     <span class="business-sidebar__icon">

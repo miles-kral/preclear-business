@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models import (
     Analysis,
     AuditEvent,
+    Environment,
     Membership,
     Organization,
     TeamInvitation,
@@ -33,7 +34,22 @@ def checklist(db: Session, organization: Organization) -> dict | None:
     if _count(db, AuditEvent.id, AuditEvent.organization_id == org, AuditEvent.event_type == HIDDEN_EVENT):
         return None
 
+    has_environment = _count(
+        db, Environment.id, Environment.organization_id == org, Environment.is_active.is_(True)
+    ) > 0
+
     steps = [
+        {
+            "key": "environment",
+            "title": "Create your first environment",
+            "detail": (
+                "Every check is filed under one, such as Accounting or Front Office, "
+                "so reports show where risky items arrive. Checks need at least one."
+            ),
+            "href": "/environments",
+            "action": "Create Environment",
+            "done": has_environment,
+        },
         {
             "key": "first-check",
             "title": "Run your first check",
@@ -41,6 +57,8 @@ def checklist(db: Session, organization: Organization) -> dict | None:
             "href": "/analyze?sample=text#check-text",
             "action": "Try a Sample",
             "done": _count(db, Analysis.id, Analysis.organization_id == org) > 0,
+            # Checks need an environment, so this waits for step 1.
+            "waiting": None if has_environment else "Create an environment first.",
         },
         {
             "key": "trusted-domains",

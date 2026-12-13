@@ -42,6 +42,25 @@ Analyze
 </section>
 
 
+{% if not environments %}
+    <div class="business-no-environment" role="alert">
+        <strong>Create an environment before running checks.</strong>
+        <p>
+            Every check is filed under an environment, such as Accounting or
+            Front Office, so reports show where risky items arrive.
+            {% if current_membership.role in ["owner", "admin"] %}
+                It takes a few seconds.
+            {% else %}
+                Ask an owner or admin on your team to create one.
+            {% endif %}
+        </p>
+        {% if current_membership.role in ["owner", "admin"] %}
+            <a class="button button--primary" href="/environments">Create Environment</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+
 <section class="business-analyze-layout">
 
     <div class="business-analyze-main">

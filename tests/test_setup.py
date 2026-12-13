@@ -1,5 +1,6 @@
 """The first-day setup checklist and the sample scam text."""
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from tests import support
@@ -27,9 +28,18 @@ class Checklist(unittest.TestCase):
         org, owner = new_organization(db, "checklist-steps")
 
         setup = setup_checklist.checklist(db, org)
-        self.assertEqual((setup["done"], setup["total"]), (0, 4))
+        self.assertEqual((setup["done"], setup["total"]), (0, 5))
+        self.assertEqual(setup["steps"][0]["key"], "environment")
+        sample = setup["steps"][1]
+        self.assertEqual(sample["key"], "first-check")
+        self.assertEqual(sample["waiting"], "Create an environment first.")
 
         environment = support.make(db, models.Environment, organization_id=org.id, name="Office", is_active=True)
+        db.commit()
+        setup = setup_checklist.checklist(db, org)
+        self.assertEqual(setup["done"], 1)
+        self.assertIsNone(setup["steps"][1]["waiting"])
+
         support.make(
             db, models.Analysis, organization_id=org.id, user_id=owner.id, environment_id=environment.id,
             analysis_type="text", source="text_message", filename="Text message", risk_level="LOW",
@@ -39,7 +49,7 @@ class Checklist(unittest.TestCase):
         org.security_contact = "IT desk"
         db.commit()
         setup = setup_checklist.checklist(db, org)
-        self.assertEqual(setup["done"], 3)
+        self.assertEqual(setup["done"], 4)
         self.assertEqual([s["key"] for s in setup["steps"] if not s["done"]], ["team"])
 
         support.make(
@@ -49,6 +59,23 @@ class Checklist(unittest.TestCase):
         )
         db.commit()
         self.assertIsNone(setup_checklist.checklist(db, org))
+
+    def test_an_inactive_environment_doesnt_count(self):
+        db = support.account()["db"]
+        org, owner = new_organization(db, "checklist-inactive-env")
+        support.make(db, models.Environment, organization_id=org.id, name="Old", is_active=False)
+        db.commit()
+        self.assertFalse(setup_checklist.checklist(db, org)["steps"][0]["done"])
+
+    def test_the_progress_bar_has_a_width_for_every_step(self):
+        # Widths are CSS classes because the security policy blocks inline styles.
+        css = (Path(__file__).resolve().parent.parent / "app/static/css/setup.css").read_text()
+        db = support.account()["db"]
+        org, _ = new_organization(db, "checklist-css")
+        total = setup_checklist.checklist(db, org)["total"]
+        for done in range(1, total):
+            with self.subTest(done=done):
+                self.assertIn(f".setup-checklist__fill--{done}-of-{total} ", css)
 
     def test_hiding_it_is_remembered_for_the_organization(self):
         db = support.account()["db"]
@@ -96,6 +123,23 @@ class OnTheDashboard(unittest.TestCase):
         self.assertEqual(
             db.query(models.AuditEvent).filter(models.AuditEvent.event_type == setup_checklist.HIDDEN_EVENT).count(), 0
         )
+
+
+class NoEnvironmentYet(unittest.TestCase):
+
+    def test_the_analyze_page_explains_and_links_to_environments(self):
+        db = support.account()["db"]
+        environment = db.get(models.Environment, support.account()["environment_id"])
+        environment.is_active = False
+        db.commit()
+        try:
+            page = support.signed_in_client().get("/analyze").text
+            self.assertIn("Create an environment before running checks.", page)
+            self.assertIn('href="/environments">Create Environment', page)
+        finally:
+            environment.is_active = True
+            db.commit()
+        self.assertNotIn("Create an environment before running checks.", support.signed_in_client().get("/analyze").text)
 
 
 class SampleText(unittest.TestCase):

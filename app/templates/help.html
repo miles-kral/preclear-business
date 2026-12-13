@@ -1,7 +1,11 @@
-{% extends "base.html" %}
+{% extends layout|default("base.html") %}
 
 {% block title %}
 Help | PreClear Business
+{% endblock %}
+
+{% block topbar_title %}
+Help
 {% endblock %}
 
 
