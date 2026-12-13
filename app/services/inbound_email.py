@@ -424,13 +424,31 @@ def process(db: Session, email_id: str, *, fetch_email, download, send_reply, no
     """
     now = now or datetime.now(timezone.utc)
 
-    entry = InboundEmail(provider_id=str(email_id)[:100], status="received", checks=0)
+    provider_id = str(email_id)[:100]
+    entry = InboundEmail(provider_id=provider_id, status="received", checks=0)
     db.add(entry)
     try:
         db.commit()
-    except IntegrityError:  # Resend delivered the same email twice
+    except IntegrityError:
         db.rollback()
-        return "duplicate"
+        entry = db.scalars(select(InboundEmail).where(InboundEmail.provider_id == provider_id)).first()
+        # Resend delivered the same email twice. Only a forward that couldn't
+        # be read from Resend (say, a key without access), or whose handling
+        # stopped part-way and was left at "received", may run again, for
+        # example when it's replayed from Resend's dashboard.
+        created = entry.created_at if entry is not None else None
+        if created is not None and created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        stuck = (
+            entry is not None
+            and entry.status == "received"
+            and created is not None
+            and now - created > timedelta(minutes=10)
+        )
+        if entry is None or (entry.reason != "fetch_failed" and not stuck):
+            return "duplicate"
+        entry.status, entry.reason = "received", None
+        db.commit()
 
     def finish(status: str, reason: str | None = None) -> str:
         entry.status, entry.reason = status, reason
@@ -439,7 +457,11 @@ def process(db: Session, email_id: str, *, fetch_email, download, send_reply, no
         log("INBOUND_EMAIL id=%s status=%s reason=%s", email_id, status, reason)
         return status
 
-    email = fetch_email(email_id)
+    try:
+        email = fetch_email(email_id)
+    except Exception as error:
+        logger.error("INBOUND_EMAIL id=%s could not be read from Resend: %s", email_id, error)
+        return finish("failed", "fetch_failed")
     sender = _address(email.get("from"))
 
     if config.INBOUND_EMAIL_ADDRESS not in _recipients(email):
@@ -516,9 +538,32 @@ def process(db: Session, email_id: str, *, fetch_email, download, send_reply, no
 
 # ------------------------------------------------- the real Resend calls
 
+RESEND_API = "https://api.resend.com"
+
+
 def fetch_from_resend(email_id: str) -> dict:
+    """Reads a received email with the receiving key (which needs Full access)."""
+    from urllib.parse import quote
+
+    import requests
     import resend
-    return dict(resend.Emails.Receiving.get(email_id))
+
+    key = config.RESEND_RECEIVING_API_KEY or resend.api_key
+    if not key:
+        raise RuntimeError("No Resend API key is configured for reading received emails.")
+    response = requests.get(
+        f"{RESEND_API}/emails/receiving/{quote(email_id, safe='')}",
+        headers={"Authorization": f"Bearer {key}", "User-Agent": "preclear-business"},
+        timeout=20,
+    )
+    if response.status_code in (401, 403):
+        raise RuntimeError(
+            f"Resend refused to share the received email ({response.status_code}: "
+            f"{response.text[:200]}). Reading received emails needs a Full access key "
+            "in RESEND_RECEIVING_API_KEY."
+        )
+    response.raise_for_status()
+    return response.json()
 
 
 def download_limited(url: str, limit: int) -> bytes:

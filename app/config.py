@@ -155,3 +155,11 @@ RESEND_WEBHOOK_SECRET = os.getenv(
     "RESEND_WEBHOOK_SECRET",
     "",
 ).strip()
+
+# Reading received emails needs a Resend key with Full access, while sending
+# works with a Sending access key. A separate key keeps the cron job and all
+# sending on the restricted one. Falls back to RESEND_API_KEY if not set.
+RESEND_RECEIVING_API_KEY = os.getenv(
+    "RESEND_RECEIVING_API_KEY",
+    "",
+).strip()

@@ -302,6 +302,34 @@ class Problems(InboundTestCase):
         entry = self.db.query(models.InboundEmail).filter_by(provider_id="x1").one()
         self.assertEqual((entry.user_id, entry.reason), (user.id, "failed"))
 
+    def test_an_email_resend_wouldnt_share_can_be_replayed(self):
+        org, user, env = team(self.db)
+        self.mail.deliver("k1", forward_as_attachment(user.email), user.email)
+
+        def refused(email_id):
+            raise RuntimeError("This API key is restricted to only send emails")
+
+        result = ie.process(self.db, "k1", fetch_email=refused, download=self.mail.download, send_reply=self.mail.send)
+        self.assertEqual(result, "failed")
+        self.assertEqual(self.mail.replies, [])
+        entry = self.db.query(models.InboundEmail).filter_by(provider_id="k1").one()
+        self.assertEqual(entry.reason, "fetch_failed")
+
+        # After the key is fixed, replaying the event in Resend checks it.
+        self.assertEqual(self.process("k1"), "checked")
+        self.assertEqual(len(self.analyses(org)), 1)
+        self.assertEqual(self.process("k1"), "duplicate")
+
+    def test_a_forward_left_half_done_can_be_replayed_later(self):
+        org, user, env = team(self.db)
+        self.mail.deliver("h1", forward_as_attachment(user.email), user.email)
+        support.make(self.db, models.InboundEmail, provider_id="h1", status="received", checks=0,
+                     created_at=datetime.now(timezone.utc) - timedelta(minutes=5))
+        self.db.commit()
+        self.assertEqual(self.process("h1"), "duplicate")  # may still be running
+
+        self.assertEqual(self.process("h1", now=datetime.now(timezone.utc) + timedelta(minutes=10)), "checked")
+
     def test_nothing_to_check(self):
         org, user, env = team(self.db)
         outer = EmailMessage()
@@ -361,6 +389,43 @@ class Webhook(unittest.TestCase):
         response, background = self.post(*signed({"type": "email.delivered", "data": {"email_id": "x"}}))
         self.assertEqual(response.status_code, 200)
         background.assert_not_called()
+
+
+class ReadingFromResend(unittest.TestCase):
+
+    class Response:
+        def __init__(self, status, payload=None, text=""):
+            self.status_code, self._payload, self.text = status, payload or {}, text
+
+        def json(self):
+            return self._payload
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(self.status_code)
+
+    def test_uses_the_receiving_key_and_never_the_sending_one(self):
+        calls = []
+
+        def fake_get(url, headers, timeout):
+            calls.append((url, headers))
+            return self.Response(200, {"id": "abc"})
+
+        with patch.object(config, "RESEND_RECEIVING_API_KEY", "re_full_access"), \
+             patch("requests.get", fake_get):
+            self.assertEqual(ie.fetch_from_resend("abc/../x"), {"id": "abc"})
+        url, headers = calls[0]
+        self.assertEqual(url, "https://api.resend.com/emails/receiving/abc%2F..%2Fx")
+        self.assertEqual(headers["Authorization"], "Bearer re_full_access")
+
+    def test_a_sending_only_key_gets_a_clear_message(self):
+        def fake_get(url, headers, timeout):
+            return self.Response(401, text="This API key is restricted to only send emails")
+
+        with patch.object(config, "RESEND_RECEIVING_API_KEY", "re_sending_only"), patch("requests.get", fake_get):
+            with self.assertRaises(RuntimeError) as caught:
+                ie.fetch_from_resend("abc")
+        self.assertIn("Full access key in RESEND_RECEIVING_API_KEY", str(caught.exception))
 
 
 class EndToEnd(unittest.TestCase):
