@@ -15,6 +15,21 @@ CONTACT_FROM_EMAIL = os.getenv(
 )
 
 
+# Where replies to PreClear's emails go. The sending domain has no mailbox,
+# so without this a customer's reply bounces. Emails that already reply to
+# someone (the customer, on notices sent to the PreClear team) keep that.
+REPLY_TO_EMAIL = os.getenv(
+    "REPLY_TO_EMAIL",
+    "",
+).strip()
+
+
+def _send(params: dict) -> None:
+    if REPLY_TO_EMAIL and not params.get("reply_to"):
+        params["reply_to"] = REPLY_TO_EMAIL
+    resend.Emails.send(params)
+
+
 def send_team_invitation_email(
     *,
     email: str,
@@ -53,7 +68,7 @@ def send_team_invitation_email(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -130,7 +145,7 @@ def send_sales_inquiry_email(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -187,7 +202,7 @@ def send_support_request_email(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -225,7 +240,7 @@ def send_password_reset_email(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -283,7 +298,7 @@ def send_feedback_email(
     if may_contact:
         params["reply_to"] = user_email
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -337,7 +352,7 @@ def send_trial_request_notice(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -377,7 +392,7 @@ def send_trial_invitation_email(
         ),
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -415,7 +430,7 @@ def send_security_report_email(
         ],
     }
 
-    resend.Emails.send(
+    _send(
         params
     )
 
@@ -443,6 +458,6 @@ def send_scheduled_email(to: str, email) -> None:
         },
     }
 
-    resend.Emails.send(
+    _send(
         params
     )

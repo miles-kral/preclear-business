@@ -43,6 +43,7 @@ os.environ.update({
     "RESEND_API_KEY": "",
     "SUPPORT_CONTACT_EMAIL": "",
     "SALES_CONTACT_EMAIL": "",
+    "REPLY_TO_EMAIL": "",
     "CONTACT_FROM_EMAIL": "tests@example.invalid",
 })
 

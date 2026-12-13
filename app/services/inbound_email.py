@@ -582,11 +582,11 @@ def download_limited(url: str, limit: int) -> bytes:
 def send_result_email(to: str, subject: str, text: str) -> None:
     import resend
 
-    from app.services.email_service import CONTACT_FROM_EMAIL
+    from app.services.email_service import CONTACT_FROM_EMAIL, _send
 
     if not resend.api_key:
         raise RuntimeError("RESEND_API_KEY is not configured.")
-    resend.Emails.send({
+    _send({
         "from": f"PreClear Business <{CONTACT_FROM_EMAIL}>",
         "to": [to],
         "subject": subject,
