@@ -247,7 +247,7 @@
 
 /* Links in running text, which the site styles leave plain. */
 .guide p a,
-.guide li a,
+.guide li a:not(.scams-card),
 .scams-note a {
     color: #1d4ed8;
     text-decoration: underline;
@@ -257,4 +257,75 @@
 .guide-check .button--outline {
     border: 1px solid #1d4ed8;
     color: #1d4ed8;
+}
+
+/* Owner guides */
+
+.scams-card--urgent {
+    border-color: #fecdca;
+    background: #fffbfa;
+}
+
+.scams-card--urgent .scams-card__kind {
+    color: #b42318;
+}
+
+.guide-header .eyebrow {
+    display: inline-block;
+    margin-top: 16px;
+}
+
+.guide-header .eyebrow + h1 {
+    margin-top: 6px;
+}
+
+.guide-answer--urgent {
+    border-left-color: #d92d20;
+    background: #fffbfa;
+}
+
+.guide-answer--urgent .guide-answer__label {
+    color: #b42318;
+}
+
+.guide-list--steps li {
+    padding-left: 4px;
+    margin-bottom: 12px;
+}
+
+.guide-template {
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+    background: #f9fafb;
+    overflow: hidden;
+}
+
+.guide-template__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e4e7ec;
+    background: #ffffff;
+}
+
+.guide-template__actions .button--outline {
+    border: 1px solid #1d4ed8;
+    color: #1d4ed8;
+}
+
+.guide-template__text {
+    max-height: 520px;
+    margin: 0;
+    padding: 18px 20px;
+    overflow: auto;
+    color: #101828;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.guide-template + .guide-muted {
+    margin-top: 10px;
 }

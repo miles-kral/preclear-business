@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ structured_data }}</script>
+<script type="application/ld+json">{{ breadcrumb_data }}</script>
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/demo.css">
+<link rel="stylesheet" href="/static/css/scams.css?v=4">
+
+<article class="guide">
+
+    <nav class="guide-crumbs" aria-label="Breadcrumb">
+        <a href="/scams">Scam Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>For owners and managers</span>
+    </nav>
+
+    <header class="guide-header">
+        <span class="eyebrow">{{ guide.eyebrow }}</span>
+        <h1>{{ guide.title }}</h1>
+        <div class="guide-answer{% if guide.urgent %} guide-answer--urgent{% endif %}">
+            <p class="guide-answer__label">{% if guide.urgent %}Do this first{% else %}Short answer{% endif %}</p>
+            <p>{{ guide.short_answer }}</p>
+        </div>
+    </header>
+
+    {% for section in guide.sections %}
+        <section class="guide-section" aria-labelledby="section-{{ loop.index }}">
+            <h2 id="section-{{ loop.index }}">{{ section.heading }}</h2>
+            {% for paragraph in section.paragraphs %}
+                <p>{{ paragraph }}</p>
+            {% endfor %}
+            {% if section.items %}
+                {% if section.ordered %}
+                    <ol class="guide-list guide-list--steps">
+                        {% for item in section.items %}<li>{{ item }}</li>{% endfor %}
+                    </ol>
+                {% else %}
+                    <ul class="guide-list">
+                        {% for item in section.items %}<li>{{ item }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            {% endif %}
+            {% if section.note %}
+                <p class="guide-muted">{{ section.note }}</p>
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    {% if guide.template %}
+        <section class="guide-section" aria-labelledby="template-heading">
+            <h2 id="template-heading">The template</h2>
+            <div class="guide-template">
+                <div class="guide-template__actions">
+                    <button class="button button--primary" type="button" data-copy-from="policy-template">Copy the Policy</button>
+                    <a class="button button--outline" href="/guides/payment-verification-policy.txt" download>Download as Text</a>
+                </div>
+                <pre id="policy-template" class="guide-template__text">{{ guide.template }}</pre>
+            </div>
+            <p class="guide-muted">
+                Free to copy, change and use in your business. It's a starting
+                point, not legal advice.
+            </p>
+        </section>
+    {% endif %}
+
+    <section class="guide-check" aria-labelledby="check-heading">
+        <h2 id="check-heading">Catch the request before anyone pays</h2>
+        <p>
+            PreClear Business gives your team a second opinion on emails, invoices
+            and payment requests in about a minute. It flags lookalike vendor
+            addresses and payment change requests, and keeps a record of every
+            decision.
+        </p>
+        <div class="guide-check__actions">
+            <a class="button button--primary" href="/trial">Request a Free Trial</a>
+            <a class="button button--outline" href="/demo">See It in Action</a>
+        </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="related-heading">
+        <h2 id="related-heading">Related scam guides</h2>
+        <ul class="scams-cards scams-cards--compact">
+            {% for other in related %}
+                <li>
+                    <a class="scams-card" href="/scams/{{ other.slug }}">
+                        <span class="scams-card__kind">{{ other.kind }}</span>
+                        <strong>{{ other.title }}</strong>
+                    </a>
+                </li>
+            {% endfor %}
+            {% for other in other_guides %}
+                <li>
+                    <a class="scams-card{% if other.urgent %} scams-card--urgent{% endif %}" href="/guides/{{ other.slug }}">
+                        <span class="scams-card__kind">{{ other.eyebrow }}</span>
+                        <strong>{{ other.title }}</strong>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <footer class="guide-sources">
+        <h2>Sources</h2>
+        <ul>
+            {% for title, address in guide.sources %}
+                <li><a href="{{ address }}" rel="noopener">{{ title }}</a></li>
+            {% endfor %}
+        </ul>
+        <p>Last reviewed {{ reviewed }}. This page is general information, not legal or financial advice.</p>
+    </footer>
+
+</article>
+
+{% if guide.template %}
+<script src="/static/js/guides.js" defer></script>
+{% endif %}
+
+{% endblock %}

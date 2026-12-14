@@ -8,7 +8,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="/static/css/demo.css">
-<link rel="stylesheet" href="/static/css/scams.css?v=2">
+<link rel="stylesheet" href="/static/css/scams.css?v=4">
 
 <article class="guide">
 
@@ -124,7 +124,10 @@
                     <li>{{ step }}</li>
                 {% endfor %}
             </ol>
-            <p><a href="/help/clicked">Already clicked, typed a password or paid? Here's what to do right away.</a></p>
+            <p><a href="/help/clicked">Already clicked or typed a password? Here's what to do right away.</a></p>
+            {% if guide.category == "payments" %}
+                <p><a href="/guides/paid-a-scammer">Already paid? What to do in the first hour.</a></p>
+            {% endif %}
         </section>
     </div>
 
@@ -138,6 +141,22 @@
             {% endfor %}
         </ul>
     </section>
+
+    {% if owner_guides %}
+        <section class="guide-section" aria-labelledby="owners-heading">
+            <h2 id="owners-heading">For owners and managers</h2>
+            <ul class="scams-cards scams-cards--compact">
+                {% for other in owner_guides %}
+                    <li>
+                        <a class="scams-card{% if other.urgent %} scams-card--urgent{% endif %}" href="/guides/{{ other.slug }}">
+                            <span class="scams-card__kind">{{ other.eyebrow }}</span>
+                            <strong>{{ other.title }}</strong>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 
     <section class="guide-section" aria-labelledby="related-heading">
         <h2 id="related-heading">Similar scams</h2>

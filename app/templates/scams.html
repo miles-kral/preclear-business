@@ -7,7 +7,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="/static/css/demo.css">
-<link rel="stylesheet" href="/static/css/scams.css?v=2">
+<link rel="stylesheet" href="/static/css/scams.css?v=4">
 
 <section class="scams-hero">
     <div class="scams-hero__inner">
@@ -23,6 +23,21 @@
 </section>
 
 <section class="scams-index">
+    <section class="scams-group scams-group--owners" aria-labelledby="group-owners">
+        <h2 id="group-owners">For owners and managers</h2>
+        <ul class="scams-cards">
+            {% for guide in owner_guides %}
+                <li>
+                    <a class="scams-card{% if guide.urgent %} scams-card--urgent{% endif %}" href="/guides/{{ guide.slug }}">
+                        <span class="scams-card__kind">{{ guide.eyebrow }}</span>
+                        <strong>{{ guide.title }}</strong>
+                        <span>{{ guide.description }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
     {% for key, title, guides in groups %}
         <section class="scams-group" aria-labelledby="group-{{ key }}">
             <h2 id="group-{{ key }}">{{ title }}</h2>
