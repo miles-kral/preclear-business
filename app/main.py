@@ -28,6 +28,7 @@ from app.routes import (
     inbound,
     quizzes,
     session_status,
+    scam_guides,
 )
 
 from app import config
@@ -211,4 +212,8 @@ app.include_router(
 
 app.include_router(
     session_status.router,
+)
+
+app.include_router(
+    scam_guides.router,
 )

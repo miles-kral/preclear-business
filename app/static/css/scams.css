@@ -1,0 +1,260 @@
+/* Public scam guides: /scams and /scams/{slug}. Builds on demo.css. */
+
+.scams-hero {
+    padding: 72px clamp(20px, 7vw, 110px) 28px;
+    background: linear-gradient(180deg, #f2f7ff 0%, #ffffff 100%);
+}
+
+.scams-hero__inner {
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.scams-hero h1 {
+    margin: 10px 0 14px;
+    color: var(--ink, #10243a);
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.12;
+}
+
+.scams-hero .lead {
+    margin: 0 auto;
+    color: #475467;
+    line-height: 1.6;
+}
+
+.scams-index {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px clamp(16px, 5vw, 40px) 40px;
+}
+
+.scams-group {
+    margin-bottom: 36px;
+}
+
+.scams-group h2 {
+    margin: 0 0 14px;
+    color: var(--ink, #10243a);
+    font-size: 1.35rem;
+}
+
+.scams-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scams-cards--compact {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.scams-card {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 20px;
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #344054;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scams-card:hover,
+.scams-card:focus-visible {
+    border-color: #84adff;
+    box-shadow: 0 6px 18px rgba(16, 36, 58, 0.08);
+}
+
+.scams-card strong {
+    color: #10243a;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.scams-card span {
+    line-height: 1.5;
+}
+
+.scams-card .scams-card__kind {
+    color: #1d4ed8;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.scams-note {
+    color: #556070;
+}
+
+.scams-cta {
+    margin-left: clamp(16px, 5vw, 40px);
+    margin-right: clamp(16px, 5vw, 40px);
+}
+
+@media (min-width: 1200px) {
+    .scams-cta {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* A single guide */
+
+.guide {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px clamp(16px, 5vw, 40px) 64px;
+    color: #344054;
+    line-height: 1.65;
+}
+
+.guide-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #556070;
+    font-size: 0.9rem;
+}
+
+.guide-crumbs a {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.guide-header h1 {
+    margin: 12px 0 18px;
+    color: var(--ink, #10243a);
+    font-size: clamp(1.8rem, 4.2vw, 2.6rem);
+    line-height: 1.15;
+}
+
+.guide-answer {
+    padding: 18px 22px;
+    border-left: 5px solid #1d4ed8;
+    border-radius: 12px;
+    background: #f2f7ff;
+}
+
+.guide-answer p {
+    margin: 0;
+    color: #10243a;
+    font-size: 1.1rem;
+}
+
+.guide-answer .guide-answer__label {
+    margin-bottom: 4px;
+    color: #1d4ed8;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.guide-section {
+    margin-top: 40px;
+}
+
+.guide-section h2,
+.guide-check h2,
+.guide-sources h2 {
+    margin: 0 0 12px;
+    color: var(--ink, #10243a);
+    font-size: 1.4rem;
+}
+
+.guide-muted {
+    margin: 0 0 14px;
+    color: #556070;
+    font-size: 0.92rem;
+}
+
+.guide-signs-found {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.guide-check {
+    margin-top: 32px;
+    padding: 24px 26px;
+    border: 1px solid #c7d7fe;
+    border-radius: 18px;
+    background: #f8faff;
+}
+
+.guide-check p {
+    margin: 0 0 16px;
+}
+
+.guide-check strong {
+    overflow-wrap: anywhere;
+}
+
+.guide-check__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.guide-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 36px;
+}
+
+.guide-list {
+    margin: 0 0 12px;
+    padding-left: 22px;
+}
+
+.guide-list li {
+    margin-bottom: 8px;
+}
+
+.guide-sources {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid #e4e7ec;
+    color: #556070;
+    font-size: 0.92rem;
+}
+
+.guide-sources h2 {
+    font-size: 1.1rem;
+}
+
+.guide-sources ul {
+    padding-left: 20px;
+}
+
+.guide-sources a {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+    .guide-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Links in running text, which the site styles leave plain. */
+.guide p a,
+.guide li a,
+.scams-note a {
+    color: #1d4ed8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.guide-check .button--outline {
+    border: 1px solid #1d4ed8;
+    color: #1d4ed8;
+}

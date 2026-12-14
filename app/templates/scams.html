@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ structured_data }}</script>
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/demo.css">
+<link rel="stylesheet" href="/static/css/scams.css?v=2">
+
+<section class="scams-hero">
+    <div class="scams-hero__inner">
+        <span class="eyebrow">Scam Guides</span>
+        <h1>Is it a scam? Common scams aimed at small businesses</h1>
+        <p class="lead">
+            Plain answers to the messages that make people stop and wonder:
+            a vendor's new bank details, a text from "the boss", an invoice
+            nobody remembers. Each guide shows a made-up example, what
+            PreClear says about it, and what to do.
+        </p>
+    </div>
+</section>
+
+<section class="scams-index">
+    {% for key, title, guides in groups %}
+        <section class="scams-group" aria-labelledby="group-{{ key }}">
+            <h2 id="group-{{ key }}">{{ title }}</h2>
+            <ul class="scams-cards">
+                {% for guide in guides %}
+                    <li>
+                        <a class="scams-card" href="/scams/{{ guide.slug }}">
+                            <span class="scams-card__kind">{{ guide.kind }}</span>
+                            <strong>{{ guide.title }}</strong>
+                            <span>{{ guide.description }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endfor %}
+
+    <p class="scams-note">
+        Already clicked a link, opened a file or sent money?
+        <a href="/help/clicked">Here's what to do right away.</a>
+        Guides last reviewed {{ reviewed }}.
+    </p>
+</section>
+
+<section class="demo-cta scams-cta">
+    <div>
+        <h2>Give your team a second opinion before they pay, open or click.</h2>
+        <p>
+            Staff forward a suspicious email to PreClear and get a plain answer
+            in about a minute, with every decision saved for your records.
+        </p>
+    </div>
+    <div class="demo-cta__actions">
+        <a class="button button--primary" href="/trial">Request a Free Trial</a>
+        <a class="button button--outline" href="/demo">See It in Action</a>
+    </div>
+</section>
+
+{% endblock %}

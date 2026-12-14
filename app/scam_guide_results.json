@@ -1,0 +1,206 @@
+{
+  "vendor-bank-details-change": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This email shows strong signs of fraud or phishing. Do not click its links, open its attachments or act on its requests. Report it to whoever handles security for your organization.",
+    "signs": [
+      {
+        "key": "sender_vendor_lookalike",
+        "title": "A sender imitating a company you trust"
+      },
+      {
+        "key": "payment_change",
+        "title": "A request to change payment details"
+      }
+    ]
+  },
+  "boss-gift-card-request": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+    "signs": [
+      {
+        "key": "gift_cards",
+        "title": "Gift cards mentioned"
+      },
+      {
+        "key": "boss_favor",
+        "title": "A quick, private favor from a manager"
+      },
+      {
+        "key": "gift_card_favor",
+        "title": "A private favor involving gift cards"
+      }
+    ]
+  },
+  "overdue-invoice-email": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "payment_pressure",
+        "title": "Pressure to pay quickly"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "payroll-direct-deposit-change": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "payment_change",
+        "title": "A request to change payment details"
+      },
+      {
+        "key": "boss_favor",
+        "title": "A quick, private favor from a manager"
+      },
+      {
+        "key": "payroll_change",
+        "title": "A request to change where pay is deposited"
+      }
+    ]
+  },
+  "domain-renewal-seo-invoice": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "domain_renewal",
+        "title": "A domain, website or listing renewal notice"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "antivirus-renewal-invoice": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "tech_support",
+        "title": "A fake renewal or virus alert"
+      },
+      {
+        "key": "callback_scam",
+        "title": "A phone number to call about a charge or problem"
+      }
+    ]
+  },
+  "it-support-remote-access": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+    "signs": [
+      {
+        "key": "codes",
+        "title": "A request for a sign-in code or approval"
+      },
+      {
+        "key": "remote_access",
+        "title": "A request for remote access"
+      },
+      {
+        "key": "story_with_unknown_link",
+        "title": "A story plus an unfamiliar link"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "verification-code-request": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+    "signs": [
+      {
+        "key": "codes",
+        "title": "A request for a sign-in code or approval"
+      }
+    ]
+  },
+  "password-expiry-email": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "sender_name_brand",
+        "title": "A brand name on a non-brand address"
+      },
+      {
+        "key": "account_threat",
+        "title": "An account said to be locked or at risk"
+      },
+      {
+        "key": "verify_account",
+        "title": "A request to verify an account"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "shared-document-docusign": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This email shows strong signs of fraud or phishing. Do not click its links, open its attachments or act on its requests. Report it to whoever handles security for your organization.",
+    "signs": [
+      {
+        "key": "sender_brand_lookalike",
+        "title": "A sending domain that imitates a brand"
+      },
+      {
+        "key": "sender_name_brand",
+        "title": "A brand name on a non-brand address"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "copyright-legal-notice": {
+    "decision": "USE_CAUTION",
+    "label": "Use Caution",
+    "explanation": "This email has characteristics that deserve verification before you act on it. Contact the sender another way, using a phone number or address you already have, before you click, pay or reply.",
+    "signs": [
+      {
+        "key": "legal_threat",
+        "title": "A threat of legal action"
+      },
+      {
+        "key": "unknown_ending",
+        "title": "No recognized domain ending"
+      }
+    ]
+  },
+  "google-business-profile-call": {
+    "decision": "DO_NOT_OPEN",
+    "label": "Do Not Trust",
+    "explanation": "This message shows strong signs of a scam. Don't tap its links, reply, or do what it asks. If it claims to be from someone you know, contact them another way.",
+    "signs": [
+      {
+        "key": "domain_renewal",
+        "title": "A domain, website or listing renewal notice"
+      },
+      {
+        "key": "callback_scam",
+        "title": "A phone number to call about a charge or problem"
+      }
+    ]
+  }
+}

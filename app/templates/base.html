@@ -24,7 +24,7 @@
 
     <link
         rel="canonical"
-        href="{{ canonical_url if canonical_url else request.url }}"
+        href="{{ canonical_url if canonical_url else (request.base_url|string).rstrip('/') ~ request.url.path }}"
     >
 
     <meta
@@ -64,7 +64,7 @@
 
     <meta
         property="og:url"
-        content="{{ canonical_url if canonical_url else request.url }}"
+        content="{{ canonical_url if canonical_url else (request.base_url|string).rstrip('/') ~ request.url.path }}"
     >
 
     <meta
@@ -304,6 +304,10 @@
 
                     <a href="/demo">
                         See It in Action
+                    </a>
+
+                    <a href="/scams">
+                        Scam Guides
                     </a>
 
                     <a href="/trial">

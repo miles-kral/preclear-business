@@ -9,7 +9,7 @@ from tests import support
 from app import lessons as lesson_helpers
 from app import models
 from app.plans import PLAN_CONFIG
-from app.services.message_wording import CATEGORIES
+from app.services.message_wording import CATEGORIES, EXTRA_KEYS
 from app.signals import SIGNALS, TOPICS, TOPIC_BY_SLUG, signals_in_topic
 
 SERVICES = Path(__file__).resolve().parent.parent / "app" / "services"
@@ -17,7 +17,7 @@ HIDDEN = {chr(code) for code in [*range(0x200B, 0x2010), *range(0x202A, 0x202F),
 
 
 def keys_used_by_analyzers() -> set[str]:
-    used = {key for key, *_ in CATEGORIES}
+    used = {key for key, *_ in CATEGORIES} | set(EXTRA_KEYS)
     for name in ["analysis_service", "link_analysis", "email_analysis", "text_analysis", "qr_analysis"]:
         source = (SERVICES / f"{name}.py").read_text()
         used |= set(re.findall(r'key="([a-z_]+)"', source))

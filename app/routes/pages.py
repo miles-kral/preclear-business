@@ -16,6 +16,7 @@ from app import config as app_config
 from app.signals import SIGNALS, TOPICS
 from app.services.inbound_email import MAX_PER_PERSON_PER_DAY as MAX_FORWARDS_PER_DAY
 from app.config import APP_BASE_URL
+from app.scam_guides import GUIDES
 
 
 router = APIRouter()
@@ -215,7 +216,9 @@ def sitemap():
         "/contact",
         "/trial",
         "/demo",
+        "/scams",
     ]
+    urls += [f"/scams/{guide.slug}" for guide in GUIDES]
 
     entries = "\n".join(
         (

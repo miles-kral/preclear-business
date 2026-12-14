@@ -233,6 +233,38 @@ _SIGNALS: list[Signal] = [
         "you've confirmed it by phone.",
     ),
     Signal(
+        "payroll_change", "invoice-fraud",
+        "A request to change where pay is deposited",
+        "The message asks payroll or HR to send someone's pay to a new "
+        "bank account.",
+        "Scammers pose as employees, often from a personal email address, "
+        "to redirect a paycheck. Changes to direct deposit should go "
+        "through your payroll system or be confirmed with the employee in "
+        "person.",
+        (
+            "Don't change direct deposit details from an email or text.",
+            "Confirm in person, or call the employee at a number already "
+            "on file.",
+            "Ask employees to make changes in your payroll system "
+            "themselves.",
+        ),
+    ),
+    Signal(
+        "domain_renewal", "invoice-fraud",
+        "A domain, website or listing renewal notice",
+        "The message is a renewal, expiration or listing notice for a "
+        "domain name, website or business listing.",
+        "Some companies send official-looking renewal notices for services "
+        "you never bought from them, hoping someone pays without checking. "
+        "Your real provider's renewals show up in your account with them.",
+        (
+            "Check the renewal date in your account with your current "
+            "provider.",
+            "Don't pay a notice from a company you don't already use.",
+            "Don't call a number given in the notice.",
+        ),
+    ),
+    Signal(
         "payment_pressure", "invoice-fraud",
         "Pressure to pay quickly",
         "The message says a bill is overdue, a final notice, or must be "
@@ -775,6 +807,22 @@ _SIGNALS: list[Signal] = [
     ),
     # ------------------------------------------------ document-lures
     Signal(
+        "legal_threat", "document-lures",
+        "A threat of legal action",
+        "The message threatens a lawsuit, a copyright claim, a court date "
+        "or an arrest.",
+        "A legal threat is meant to make you open the \"evidence\" before "
+        "you think. Real legal claims arrive through proper channels and "
+        "can be checked with a lawyer or the sender's official contact "
+        "details.",
+        (
+            "Don't open attachments or links in the notice.",
+            "Look up the organization yourself and contact it through its "
+            "official site.",
+            "Forward it to whoever handles legal matters for your business.",
+        ),
+    ),
+    Signal(
         "web_page_file", "document-lures",
         "A web page sent as an attachment",
         "The attachment is a web page file that opens in your browser.",
@@ -857,6 +905,21 @@ _SIGNALS: list[Signal] = [
         "you need to call support.",
         "These scams want you to call a number, then pay a \"refund\" fee "
         "or allow remote access.",
+    ),
+    Signal(
+        "callback_scam", "tech-support",
+        "A phone number to call about a charge or problem",
+        "The message gives a phone number to call about a charge, renewal, "
+        "order or account problem.",
+        "The number reaches the scammer, who then asks for payment, card "
+        "details or remote access. Use the number on your card, bill or "
+        "the company's own site instead.",
+        (
+            "Don't call the number in the message.",
+            "Look up the company's number yourself, or use the one on your "
+            "card or bill.",
+            "Never let a caller connect to your computer.",
+        ),
     ),
     # ------------------------------------------------ prizes-crypto
     Signal(

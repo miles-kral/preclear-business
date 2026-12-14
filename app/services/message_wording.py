@@ -47,6 +47,9 @@ CATEGORIES: list[tuple[str, bool, list[str], str]] = [
             r"(?:sign[- ]?in|login|log[- ]in|mfa|push)\s*(?:request|prompt|"
             r"notification)?",
             r"(?:what|which)\s+(?:is\s+)?(?:the\s+)?code\s+(?:you|did you)",
+            r"(?:i'?m|i am|i'?ll|i will|we'?re|we will)\s+(?:sending|going to "
+            r"send|about to send|texting|send)\s+you\s+a\s+(?:\d+[- ]digit\s+)?"
+            r"(?:verification\s+|security\s+|login\s+)?code",
         ],
         "The message asks for a sign-in code or to approve a sign-in. No "
         "legitimate company, colleague or IT team needs your code; sharing "
@@ -125,6 +128,57 @@ CATEGORIES: list[tuple[str, bool, list[str], str]] = [
         ],
         "The message asks you to sign in or confirm account details. Go to "
         "the site by typing its address yourself instead.",
+    ),
+    (
+        "payroll_change",
+        False,
+        [
+            r"(?:change|update|switch|new|different)\w*\s+(?:\w+\s+){0,3}"
+            r"direct\s+deposit",
+            r"direct\s+deposit\s+(?:\w+\s+){0,3}(?:chang|updat|switch|new|"
+            r"different)",
+            r"payroll\s+(?:\w+\s+){0,2}(?:account|bank|details|information|"
+            r"change|update)",
+            r"(?:paycheck|pay\s*check|salary|wages?)\s+(?:\w+\s+){0,4}"
+            r"(?:new|different)\s+(?:bank|account)",
+        ],
+        "The message asks to change where someone's pay is deposited. "
+        "Scammers pose as employees to redirect paychecks. Confirm in "
+        "person or by calling the employee at a number already on file.",
+    ),
+    (
+        "domain_renewal",
+        False,
+        [
+            r"domain\s+(?:name\s+)?(?:\S+\s+){0,2}(?:expir|renew|registration|"
+            r"suspend)",
+            r"(?:seo|search\s+engine)\s+(?:\w+\s+){0,2}(?:submission|"
+            r"registration|listing|optimization|services|package)",
+            r"(?:business|company|google|maps)\s+(?:\w+\s+){0,2}(?:listing|"
+            r"profile)\s+(?:\w+\s+){0,3}(?:removed|suspended|deleted|"
+            r"deactivated|expir|renew|verif|unverified)",
+            r"this\s+(?:notice|offer|solicitation|letter)\s+is\s+not\s+"
+            r"(?:a\s+bill|an\s+invoice)",
+        ],
+        "The message is a renewal or listing notice for a domain, website "
+        "or business listing. Many are from companies you don't use. Check "
+        "renewals in your own account with your current provider.",
+    ),
+    (
+        "legal_threat",
+        False,
+        [
+            r"copyright\s+(?:infringement|violation|claim|complaint)",
+            r"(?:legal|court)\s+action",
+            r"(?:lawsuit|cease\s+and\s+desist|dmca|subpoena|summons)",
+            r"warrant\s+(?:\w+\s+){0,4}(?:arrest|issued)",
+            r"(?:arrest|arrested)\s+(?:\w+\s+){0,3}(?:warrant|today|"
+            r"immediately)",
+        ],
+        "The message threatens legal action. Scammers use legal threats to "
+        "get you to open a file or link in a panic. Real legal claims can "
+        "be checked with a lawyer or the organization's official contact "
+        "details.",
     ),
     (
         "payment_pressure",
@@ -221,6 +275,37 @@ CATEGORIES: list[tuple[str, bool, list[str], str]] = [
     ),
 ]
 
+# A US-style phone number: 303-555-0142, (303) 555-0142, 1-800-555-0199.
+PHONE = (
+    r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b"
+)
+
+# Something you didn't ask for that you're urged to phone about.
+CALLBACK_THEME = re.compile(
+    r"(?:didn'?t|did not)\s+(?:make|authorize|place|order|request|"
+    r"recognize)|"
+    r"(?:not|wasn'?t)\s+(?:you|authorized|made by you)|"
+    r"(?:has been|was|will be|been)\s+(?:auto-?)?(?:charged|renewed|"
+    r"billed|debited)|auto-?renew|"
+    r"(?:order|purchase|charge|payment)\s+(?:of|for)\s+\$|"
+    r"(?:listing|profile|domain|account|subscription)\s+(?:\w+\s+){0,3}"
+    r"(?:removed|suspended|deleted|deactivated|cancel+ed|expire)|"
+    r"(?:microsoft|windows|apple|geek squad|norton|mcafee)\s+"
+    r"(?:support|security|help)"
+)
+CALL_NUMBER = re.compile(
+    r"\b(?:call|phone|dial|contact)\b[^.\n]{0,60}?" + PHONE
+)
+
+# Keys found by checks outside CATEGORIES.
+EXTRA_KEYS = ("callback_scam",)
+
+CALLBACK_REASON = (
+    "The message urges you to phone a number it gives about a charge, "
+    "renewal or account problem. Scammers answer those numbers. Look up "
+    "the company's number yourself, or use the one on your card or bill."
+)
+
 _COMPILED = [
     (key, serious, [re.compile(p) for p in patterns], reason)
     for key, serious, patterns, reason in CATEGORIES
@@ -253,6 +338,9 @@ def find_signals(text: str) -> list[WordingSignal]:
             ):
                 found.append(WordingSignal(key, serious, reason))
                 break
+
+    if CALL_NUMBER.search(lowered) and CALLBACK_THEME.search(lowered):
+        found.append(WordingSignal("callback_scam", True, CALLBACK_REASON))
 
     return found
 

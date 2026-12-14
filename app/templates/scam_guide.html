@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ structured_data }}</script>
+<script type="application/ld+json">{{ breadcrumb_data }}</script>
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/demo.css">
+<link rel="stylesheet" href="/static/css/scams.css?v=2">
+
+<article class="guide">
+
+    <nav class="guide-crumbs" aria-label="Breadcrumb">
+        <a href="/scams">Scam Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ category_title }}</span>
+    </nav>
+
+    <header class="guide-header">
+        <h1>{{ guide.title }}</h1>
+        <div class="guide-answer">
+            <p class="guide-answer__label">Short answer</p>
+            <p>{{ guide.short_answer }}</p>
+        </div>
+    </header>
+
+    <section class="guide-section" aria-labelledby="example-heading">
+        <h2 id="example-heading">What it looks like</h2>
+        <p class="guide-muted">A made-up example. Names, addresses and numbers are invented.</p>
+
+        <div class="demo-example__grid">
+            <div class="demo-arrived">
+                <p class="demo-label">{{ guide.kind }}</p>
+                {% if guide.kind == "Email" %}
+                    <div class="demo-email">
+                        <dl>
+                            <div><dt>From</dt><dd>{{ guide.shown.from }}</dd></div>
+                            <div><dt>To</dt><dd>{{ guide.shown.to }}</dd></div>
+                            <div><dt>Subject</dt><dd><strong>{{ guide.shown.subject }}</strong></dd></div>
+                        </dl>
+                        <p class="demo-email__body">{{ guide.shown.body }}</p>
+                    </div>
+                    {% if guide.shown.context %}
+                        <p class="demo-context">{{ guide.shown.context }}</p>
+                    {% endif %}
+                {% else %}
+                    <div class="demo-phone">
+                        <p class="demo-phone__from">{{ guide.shown.from }}</p>
+                        <p class="demo-phone__bubble">{{ guide.shown.body }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="demo-result demo-result--{{ tone }}">
+                <p class="demo-label">What PreClear says</p>
+                <p class="demo-result__decision">{{ result.label }}</p>
+                <p class="demo-result__explanation">{{ result.explanation }}</p>
+                {% if result.signs %}
+                    <p class="demo-result__heading">Warning signs found</p>
+                    <ul class="guide-signs-found">
+                        {% for sign in result.signs %}
+                            <li>{{ sign.title }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if uses_example_ending %}
+                    <p class="guide-muted">
+                        The example uses the reserved .example ending, which
+                        PreClear also flags as unusual.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="guide-check" aria-labelledby="check-heading">
+        <h2 id="check-heading">Got one like this? Check yours now</h2>
+        {% if signed_in and forward_address %}
+            <p>
+                Forward it to <strong>{{ forward_address }}</strong> from
+                {{ member_email }}. PreClear replies with an answer like the one
+                above, usually within a minute.
+            </p>
+            <a class="button button--primary" href="/analyze">Open the Analyze Page</a>
+        {% elif signed_in %}
+            <p>Paste the message or upload the email on the Analyze page.</p>
+            <a class="button button--primary" href="/analyze">Open the Analyze Page</a>
+        {% else %}
+            <p>
+                With PreClear Business, your team forwards a suspicious email
+                and gets a plain answer like the one above in about a minute,
+                with every decision saved for your records.
+            </p>
+            <div class="guide-check__actions">
+                <a class="button button--primary" href="/trial">Request a Free Trial</a>
+                <a class="button button--outline" href="/demo">See More Examples</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="guide-section" aria-labelledby="how-heading">
+        <h2 id="how-heading">How the scam works</h2>
+        {% for paragraph in guide.how %}
+            <p>{{ paragraph }}</p>
+        {% endfor %}
+    </section>
+
+    <div class="guide-columns">
+        <section class="guide-section" aria-labelledby="signs-heading">
+            <h2 id="signs-heading">Warning signs</h2>
+            <ul class="guide-list">
+                {% for sign in guide.signs %}
+                    <li>{{ sign }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="guide-section" aria-labelledby="steps-heading">
+            <h2 id="steps-heading">What to do</h2>
+            <ol class="guide-list">
+                {% for step in guide.steps %}
+                    <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+            <p><a href="/help/clicked">Already clicked, typed a password or paid? Here's what to do right away.</a></p>
+        </section>
+    </div>
+
+    <section class="guide-section" aria-labelledby="report-heading">
+        <h2 id="report-heading">Report it</h2>
+        <ul class="guide-list">
+            {% for before, label, address in guide.report %}
+                <li>
+                    {{ before }}{% if address %}<a href="{{ address }}"{% if address.startswith("http") %} rel="noopener"{% endif %}>{{ label }}</a>.{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="guide-section" aria-labelledby="related-heading">
+        <h2 id="related-heading">Similar scams</h2>
+        <ul class="scams-cards scams-cards--compact">
+            {% for other in related %}
+                <li>
+                    <a class="scams-card" href="/scams/{{ other.slug }}">
+                        <span class="scams-card__kind">{{ other.kind }}</span>
+                        <strong>{{ other.title }}</strong>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <footer class="guide-sources">
+        <h2>Sources</h2>
+        <ul>
+            {% for title, address in guide.sources %}
+                <li><a href="{{ address }}" rel="noopener">{{ title }}</a></li>
+            {% endfor %}
+        </ul>
+        <p>Last reviewed {{ reviewed }}.</p>
+        {% if guide.not_affiliated %}
+            <p>
+                PreClear isn't connected with
+                {% for name in guide.not_affiliated %}{% if not loop.first %}{% if loop.last %} or {% else %}, {% endif %}{% endif %}{{ name }}{% endfor %}.
+                Names are used only to describe the scam.
+            </p>
+        {% endif %}
+    </footer>
+
+</article>
+
+{% endblock %}
